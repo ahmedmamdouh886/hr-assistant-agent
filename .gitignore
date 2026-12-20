@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FAISS
+faiss_resume_full_db/
+
+# Sqlite
+checkpoints.sqlite
+test.sqlite
+
+# General files.
+.DS_Store
+.idea
