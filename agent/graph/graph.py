@@ -22,6 +22,19 @@ from dotenv import load_dotenv, find_dotenv
 load_dotenv(find_dotenv())
 
 class HRRecruitingGraph:
+    """
+    Represents the graph orchestrator.
+
+    Manages building graph nodes and edges, routing to nodes, defining tools and checkpointer , and draw graph.
+
+    Attributes:
+        tools (list): graph tools.
+        recruiting_manager (RecruitingManager): RecruitingManager instance.
+        db_connection (sqlite3): Sqlite DB instance.
+        memory_saver (SqliteSaver): SqliteSaver instance for checkpointer.
+        graph (CompiledStateGraph): CompiledStateGraph instance.
+    """
+
     def __init__(self):
         self.tools = [self.send_mail]
         self.recruiting_manager = RecruitingManager()
@@ -33,6 +46,10 @@ class HRRecruitingGraph:
         self._init_db()
 
     def _init_db(self):
+        """
+        Init database.
+        """
+
         db_connection = self.db_connection
 
         with db_connection:  # commits on success, rolls back on error
@@ -135,11 +152,12 @@ class HRRecruitingGraph:
     def _get_resume_paths_by_job_id(self, job_id: int):
         """
         Gets the resume paths by job id.
+
         Args:
             job_id (int): Job id.
 
         Returns:
-            List[str]: List of resume paths.
+            List[dict]: List of resume paths.
         """
 
         print("--- Getting resume paths by job id ---")
@@ -157,6 +175,7 @@ class HRRecruitingGraph:
     def update_job(self, job: Job) -> Job:
         """
         Updates a job in the database.
+
         Args:
             job (Job): Job to update.
         Returns:
@@ -205,6 +224,15 @@ class HRRecruitingGraph:
 
 
     def make_jd(self, state):
+        """
+        Make job description.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"jd": "", "jd_suggestions": "", "status": "jd_created"}
+        """
+
         suggestion = state.get('jd_suggestions', '')
 
         print("* " * 22)
@@ -225,6 +253,15 @@ class HRRecruitingGraph:
 
     @staticmethod
     def jd_suggestions(state):
+        """
+        Suggest job description.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"jd_suggestions": ""}
+        """
+
         suggestions = interrupt("Type any suggestions: ")
 
         print("* " * 22)
@@ -235,6 +272,15 @@ class HRRecruitingGraph:
 
     @staticmethod
     def approve_jd(state):
+        """
+        Approve job description.
+
+        Args:
+            state: Job to update.
+        Returns:
+            dict: {"status": "", "jd_approved": state["jd_approved"]}
+        """
+
         print("* " * 22)
         print("Approving JD...")
         print("* " * 22)
@@ -247,7 +293,6 @@ class HRRecruitingGraph:
         # Graph resumed with a decision. Process it.
         state["jd_approved"] = True if decision == "yes" else False
 
-
         print(f"--- JD approval decision received: {decision} ---")
 
         # Clear the decision from state for the next graph run, if applicable
@@ -255,6 +300,15 @@ class HRRecruitingGraph:
         return {"status": "jd_approved", "jd_approved": state["jd_approved"]}
 
     def create_job_posting_data(self, state):
+        """
+        Create job posting data.
+
+        Args:
+            state: Job to update.
+        Returns:
+            dict: {"job_post_json": ""}
+        """
+
         print("* " * 22)
         print("Creating job posting data...")
         print("* " * 22)
@@ -266,6 +320,15 @@ class HRRecruitingGraph:
         return {"job_post_json": job_post_json}
 
     def post_job(self, state):
+        """
+        Post a job.
+
+        Args:
+            state: Job to update.
+        Returns:
+            dict: {"status": "job_posted", "job": state['job']}
+        """
+
         print("* " * 22)
         print("Posting job...")
         print("* " * 22)
@@ -278,11 +341,20 @@ class HRRecruitingGraph:
 
         time.sleep(100)
 
-        return {"job_posted": True, "status": "job_posted", "job": state['job']}
+        return {"status": "job_posted", "job": state['job']}
 
 
     @staticmethod
     def check_application_threshold_node(state):
+        """
+        Check application threshold.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"application_threshold": "", "current_number_of_application": ""}
+        """
+
         print("* " * 22)
         print("Checking application threshold...")
         print("* " * 22)
@@ -298,6 +370,15 @@ class HRRecruitingGraph:
         }
 
     def tweak_job_post(self, state):
+        """
+        Tweak a job description.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"job_post_json": ""}
+        """
+
         print("* " * 22)
         print("Tweaking job post...")
         print("* " * 22)
@@ -313,6 +394,15 @@ class HRRecruitingGraph:
 
 
     def review_resume(self, state):
+        """
+        Review a resume.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"status": "resume_reviewed", "selected_candidate_data": ""}
+        """
+
         print("* " * 22)
         print("Reviewing resumes...")
         print("* " * 22)
@@ -336,10 +426,17 @@ class HRRecruitingGraph:
         print(f"---  Selected Candidate: {state['selected_candidate_data']} ---")
         print("---  Reviewed resumes. Moving to selection. ---")
 
-        return {"resume_reviewed": True, "status": "resume_reviewed", "selected_candidate_data": state['selected_candidate_data']}
+        return {"status": "resume_reviewed", "selected_candidate_data": state['selected_candidate_data']}
 
 
     def _populate_applications_for(self, job_id: int):
+        """
+        Populate applications for a job.
+
+        Args:
+            job_id: Job id in the DB.
+        """
+
         print(f"--- Populating applications for job:  {job_id} ---")
 
         db_connection = self.db_connection
@@ -363,7 +460,16 @@ class HRRecruitingGraph:
 
 
     @staticmethod
-    def approve_shortlisted_Candidates(state):
+    def approve_shortlisted_candidates(state):
+        """
+        Approve shortlisted candidates.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"schedule_interview": ""}
+        """
+
         print("* " * 22)
         print("Approving Candidates...")
         print("* " * 22)
@@ -383,6 +489,15 @@ class HRRecruitingGraph:
         return {"schedule_interview": state["schedule_interview"]}
 
     def schedule_interview(self, state):
+        """
+        Schedule an interview.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"selected_interview_date": "", "selected_interview_time_slot": ""}
+        """
+
         print("* " * 22)
         print("Scheduling interviews....")
         print("* " * 22)
@@ -404,9 +519,18 @@ class HRRecruitingGraph:
             (selected_interview_time_slot_id,)
         ).fetchone()
 
-        return {"interviews_scheduled": True, "selected_interview_date": select_time_slot["date"], "selected_interview_time_slot": select_time_slot["time"]}
+        return {"selected_interview_date": select_time_slot["date"], "selected_interview_time_slot": select_time_slot["time"]}
 
     def gmail_agent(self, state):
+        """
+        Schedule an interview.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: state.
+        """
+
         print("* " * 22)
         print("Preparing interview invitation...")
         print("* " * 22)
@@ -417,21 +541,21 @@ class HRRecruitingGraph:
         print(f"--- Gmail agent processing with llm tools: {llm_with_tools} ---")
 
         # Use the last user message as input
-        # messages = state.get("messages", [])
-        # print(f"--- Gmail agent processing current messages: {messages} ---")
-        # if not messages:
-        #     print("--- Fallback to default prompt ---")
+        messages = state.get("messages", [])
+        print(f"--- Gmail agent processing current messages: {messages} ---")
+        if not messages:
+            print("--- Fallback to default prompt ---")
 
-        # Fallback to default prompt if no messages
-        prompt_str = "Draft an email to {candidate} \n sending him an interview invitation email scheduled on {date} at {time_slot} for the position {position} and this job description {jd} and complete the Hiring process.".format(
-            position=state.get('position', ''),
-            jd=state.get('jd', ''),
-            candidate=state['selected_candidate_data'],
-            time_slot=state['selected_interview_time_slot'],
-            date=state['selected_interview_date'],
-        )
+            # Fallback to default prompt if no messages
+            prompt_str = "Draft an email to {candidate} \n sending him an interview invitation email scheduled on {date} at {time_slot} for the position {position} and this job description {jd} and complete the Hiring process.".format(
+                position=state.get('position', ''),
+                jd=state.get('jd', ''),
+                candidate=state['selected_candidate_data'],
+                time_slot=state['selected_interview_time_slot'],
+                date=state['selected_interview_date'],
+            )
 
-        messages = [{"role": "user", "content": prompt_str}]
+            messages = [{"role": "user", "content": prompt_str}]
 
         response = llm_with_tools.invoke(messages)
 
@@ -444,7 +568,6 @@ class HRRecruitingGraph:
 
         return state
 
-    # Router functions
     @staticmethod
     def route_jd_approval(state: HRRecruitingState) -> str:
         if state["jd_approved"]:
@@ -495,7 +618,7 @@ class HRRecruitingGraph:
         graphBuilder.add_node("post_job", self.post_job)
         graphBuilder.add_node("tweak_job_post", self.tweak_job_post)
         graphBuilder.add_node("review_resume", self.review_resume)
-        graphBuilder.add_node("approve_shortlisted_Candidates", self.approve_shortlisted_Candidates)
+        graphBuilder.add_node("approve_shortlisted_Candidates", self.approve_shortlisted_candidates)
         graphBuilder.add_node("schedule_interview", self.schedule_interview)
         graphBuilder.add_node("gmail_agent", self.gmail_agent)
         graphBuilder.add_node("tools", ToolNode(self.tools))
@@ -541,7 +664,7 @@ class HRRecruitingGraph:
 
         return graphBuilder.compile(checkpointer = memory)
 
-    def draw_grapy(self, save_path: str = "graph.png"):
+    def draw_graph(self, save_path: str = "graph.png"):
         img_bytes = self.graph.get_graph().draw_mermaid_png()
         with open(save_path, "wb") as f:
             f.write(img_bytes)
@@ -554,10 +677,6 @@ class HRRecruitingGraph:
         return self.graph.invoke(input_data, config=conf)
 
 
-    def print_graph_mermaid(self):
-        print(self.graph.get_graph().draw_mermaid_text())
-
-
 if __name__ == "__main__":
     hr_graph = HRRecruitingGraph()
     initial_state = {"position": "Senior software engineer."}
@@ -566,7 +685,7 @@ if __name__ == "__main__":
     print("----------------- Starting Graph Execution ------------------")
 
     # Start the first run
-    hr_graph.draw_grapy()
+    hr_graph.draw_graph()
 
     configuration = {"configurable": {"thread_id": thread_id}}
 

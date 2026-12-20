@@ -13,7 +13,7 @@ Job Description: {jd}.
 CREATE_POST_LISTING_DATA_PROMPT = """
 You are an HR assistant. \n
 Extract the job listing details from the following job description: {jd} \n 
-Return the details in a structured format following the instructions below: \n 
+Return the details in a structured format. \n 
 {format_instruction}
 """
 
@@ -32,10 +32,4 @@ You are an HR assistant.
 Review the following resumes against the job description: {jd}. \n
 Resumes: {resumes}. \n
 Return a list of the most suitable candidates.
-"""
-
-GENERATE_OFFER_LETTER_PROMPT = """
-You are an HR assistant. \n 
-Generate a formal offer letter for the candidate {candidate_name} for the position of {position}. \n 
-Can take reference from {details}
 """

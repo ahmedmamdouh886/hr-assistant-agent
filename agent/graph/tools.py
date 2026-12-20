@@ -10,6 +10,10 @@ load_dotenv(ENV_PATH, override=True)
 
 
 def validate_env():
+    """
+    Validate the environment variables.
+    """
+
     missing = [n for n in ("EMAIL_USER", "EMAIL_PASSWORD") if not os.environ.get(n)]
     if missing:
         keys = list(dotenv_values(ENV_PATH)) if ENV_PATH else []
@@ -19,7 +23,18 @@ def validate_env():
         )
 
 def send_mail(subject: str, body: str, receiver_email: str):
-    """Send a plain-text email to receiver_email with the given subject and body."""
+    """
+    Send a plain-text email to receiver_email with the given subject and body.
+
+    Args:
+        subject (str): Subject of the email.
+        body (str): Body of the email.
+        receiver_email (str): Receiver email.
+
+    Returns:
+        str: Email successfully sent to receiver_email or failure.
+    """
+
     try:
         validate_env()
 

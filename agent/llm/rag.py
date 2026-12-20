@@ -20,6 +20,11 @@ class PDFRAGPipeline:
     Retrieval-Augmented Generation (RAG) pipeline for PDF documents from URLs.
     Each PDF is treated as a full document (no chunking).
     Embeddings are stored and retrieved using FAISS.
+
+    Attributes:
+        db_path (str): database path.
+        download_dir (str): downloaded resumes path.
+        model_name (str): Model name.
     """
 
     def __init__(

@@ -11,16 +11,35 @@ from agent.llm.prompts import (
     CHANGE_JOB_DESCRIPTION_PROMPT,
     CREATE_POST_LISTING_DATA_PROMPT,
     TWEAK_JOB_DESCRIPTION_PROMPT,
-    REVIEW_RESUMES_PROMPT,
-    GENERATE_OFFER_LETTER_PROMPT
+    REVIEW_RESUMES_PROMPT
 )
 
 class RecruitingManager:
+    """
+    Represents the llm logic.
+
+    Manages LLM requests.
+
+    Attributes:
+        llm (ChatOllama): ChatOllama instance.
+        JobListingParser (PydanticOutputParser): PydanticOutputParser instance.
+    """
+
     def __init__(self):
         self.llm = ChatOllama(temperature = 0, model = LLM)
         self.JobListingParser = PydanticOutputParser(pydantic_object = JobListing)
 
     def create_job_description(self, position: str) -> str:
+        """
+        Creates a job description.
+
+        Args:
+            position (str): Position of the job description.
+
+        Returns:
+            str: Created job description.
+        """
+
         loader = TextLoader("companyinfo.txt" ,encoding='utf-8')
         docs = loader.load()
         company_context = docs[0].page_content
@@ -39,6 +58,17 @@ class RecruitingManager:
         return response.content
 
     def change_job_description(self, jd: str, suggestions: str) -> str:
+        """
+        Changes a job description.
+
+        Args:
+            jd (str): Job description that needs to be changed.
+            suggestions (str): Suggestions from user.
+
+        Returns:
+            str: Changed job description.
+        """
+
         prompt = PromptTemplate.from_template(
             CHANGE_JOB_DESCRIPTION_PROMPT
         )
@@ -53,6 +83,16 @@ class RecruitingManager:
         return response.content
 
     def create_post_listing_data(self, jd: str) -> JobListing:
+        """
+        Changes a job description.
+
+        Args:
+            jd (str): job description that needs to create post listing data for.
+
+        Returns:
+            JobListing (str): JobListing instance.
+        """
+
         prompt = ChatPromptTemplate.from_template(
             template = CREATE_POST_LISTING_DATA_PROMPT
         )
@@ -69,6 +109,17 @@ class RecruitingManager:
         return response.model_dump_json(indent = 2)
 
     def tweak_job_description(self, jd: str, post_listing: JobListing) -> str:
+        """
+        Tweaks a job description.
+
+        Args:
+            jd (str): job description that needs to tweak job description for.
+            post_listing (JobListing): JobListing instance.
+
+        Returns:
+            str: formatted JSON.
+        """
+
         prompt = ChatPromptTemplate.from_template(
             template = TWEAK_JOB_DESCRIPTION_PROMPT
         )
@@ -86,6 +137,17 @@ class RecruitingManager:
         return response.model_dump_json(indent = 2)
 
     def review_resumes(self, resumes: List[str], jd: str) -> List[str]:
+        """
+        Review resumes.
+
+        Args:
+            resumes (List[str]): List of resumes that need to be reviewed.
+            jd (str): job description that used to review resumes.
+
+        Returns:
+            List[str]: List of string.
+        """
+
         prompt = PromptTemplate.from_template(
             REVIEW_RESUMES_PROMPT
         )
@@ -98,18 +160,3 @@ class RecruitingManager:
         })
 
         return response.content.splitlines()
-
-    def generate_offer_letter(self, candidate_name: str, position: str, details: str) -> str:
-        prompt = PromptTemplate.from_template(
-            GENERATE_OFFER_LETTER_PROMPT
-        )
-
-        chain = prompt | self.llm
-
-        response = chain.invoke({
-            "candidate_name": candidate_name,
-            "position": position,
-            "details": details
-        })
-
-        return response.content
