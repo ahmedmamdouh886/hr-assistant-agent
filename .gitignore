@@ -228,6 +228,7 @@ faiss_resume_full_db/
 # Sqlite
 checkpoints.sqlite
 test.sqlite
+checkpoints.sqlite*
 
 # General files.
 .DS_Store

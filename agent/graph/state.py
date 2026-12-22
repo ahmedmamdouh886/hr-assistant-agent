@@ -1,7 +1,7 @@
 from typing import TypedDict, Literal, Optional
 from agent.llm.models.JobListing import JobListing
 from agent.llm.models.CandidateSummary import CandidateSummary
-from dbModels.Job import Job
+from domain.job.model.job import Job
 
 class HRRecruitingState(TypedDict):
     """

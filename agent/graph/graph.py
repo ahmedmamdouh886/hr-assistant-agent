@@ -6,13 +6,18 @@ from agent.graph.tools import send_mail
 from agent.llm.utils.RecruitingManager import RecruitingManager
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.checkpoint.sqlite import SqliteSaver
-from dbModels.Job import Job
+from domain.job.model.job import Job
 from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
 from agent.llm.rag import PDFRAGPipeline
 from agent.graph.consts import NODE_NAME_TO_INTERRUPT_MESSAGE
+from agent.system_init import init_db, populate_applications_for
+from .routers import route_interview_schedule, route_jd_approval, route_on_threshold
+from domain.job.repository.job import JobRepository
+from domain.application.repository.application import ApplicationRepository
+from domain.timeSlots.repository.time_slot import TimeSlotRepository
+from langchain_community.document_loaders import TextLoader
 
-from ast import List
 import sqlite3
 import json
 import time
@@ -32,6 +37,9 @@ class HRRecruitingGraph:
         recruiting_manager (RecruitingManager): RecruitingManager instance.
         db_connection (sqlite3): Sqlite DB instance.
         memory_saver (SqliteSaver): SqliteSaver instance for checkpointer.
+        job_repo (JobRepository): JobRepository instance.
+        job_application_repo (ApplicationRepository): ApplicationRepository instance.
+        time_slot_repo (TimeSlotRepository): TimeSlotRepository instance.
         graph (CompiledStateGraph): CompiledStateGraph instance.
     """
 
@@ -42,161 +50,11 @@ class HRRecruitingGraph:
         # Setting check_same_thread to False bypasses that check.
         self.db_connection = sqlite3.connect(database = "checkpoints.sqlite", check_same_thread = False)
         self.memory_saver = SqliteSaver(conn = self.db_connection)
+        self.job_repo = JobRepository(self.db_connection)
+        self.job_application_repo = ApplicationRepository(self.db_connection)
+        self.time_slot_repo = TimeSlotRepository(self.db_connection)
         self.graph = self._build_graph()
-        self._init_db()
-
-    def _init_db(self):
-        """
-        Init database.
-        """
-
-        db_connection = self.db_connection
-
-        with db_connection:  # commits on success, rolls back on error
-            db_connection.execute("""
-                CREATE TABLE IF NOT EXISTS jobs (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    title TEXT,
-                    company TEXT,
-                    location TEXT,
-                    type TEXT,
-                    salary TEXT,
-                    description TEXT,
-                    requirements TEXT
-                )
-            """)
-
-            db_connection.execute("""
-                CREATE TABLE IF NOT EXISTS applications (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    job_id INTEGER NOT NULL,
-                    name TEXT NOT NULL,
-                    email TEXT NOT NULL,
-                    phone TEXT,
-                    resume_url TEXT
-                )
-            """)
-
-            db_connection.execute("""
-                CREATE TABLE IF NOT EXISTS time_slots (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    date TEXT NOT NULL,
-                    time TEXT NOT NULL,
-                    is_available INTEGER NOT NULL DEFAULT 1
-                )
-            """)
-
-            self._clear_and_populate_time_slots()
-
-    def _clear_and_populate_time_slots(self):
-        time_slots = [
-            ("05/01/2027", "08 AM"), ("05/01/2027", "08:30 AM"), ("05/01/2027", "09:00 AM"),
-            ("06/01/2027", "09:30 AM"), ("06/01/2027", "10:00 AM"), ("06/01/2027", "10:30 AM"),
-            ("07/01/2027", "11:00 AM"), ("07/01/2027", "11:30 AM"), ("07/01/2027", "12:00 PM")
-        ]
-
-        db_connection = self.db_connection
-        with db_connection:  # commit/rollback handled for you
-            db_connection.execute("""
-                DELETE FROM time_slots;
-            """)
-
-            for time_slot in time_slots:
-                db_connection.execute(
-                    """
-                    INSERT INTO time_slots (date, time, is_available)
-                    VALUES (?, ?, ?)
-                    """,
-                    (time_slot[0], time_slot[1], 1),
-                )
-
-
-    def _create_job(self, job: Job) -> Job:
-        """
-        Creates a job in the database.
-
-        Args:
-            job (Job): Job to create.
-
-        Returns:
-            Job: Created job.
-        """
-
-        db_connection = self.db_connection
-
-        with db_connection:  # commit/rollback handled for you
-            cursor = db_connection.execute(
-                """
-                INSERT INTO jobs (title, company, location, type, salary, description, requirements)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (job.title, job.company, job.location,
-                 job.type, job.salary, job.description,
-                 ", ".join(job.requirements if job.requirements is not None else "")),
-            )
-
-            job_id = cursor.lastrowid
-
-        db_connection.row_factory = sqlite3.Row
-        cursor = db_connection.cursor()
-
-        row = cursor.execute(
-            "SELECT * FROM jobs WHERE id = ?", (job_id,)
-        ).fetchone()
-
-        if row is None:
-            raise RuntimeError(f"Job {job_id} was inserted but could not be read back")
-
-        return Job.from_dict(dict(row))
-
-    def _get_resume_paths_by_job_id(self, job_id: int):
-        """
-        Gets the resume paths by job id.
-
-        Args:
-            job_id (int): Job id.
-
-        Returns:
-            List[dict]: List of resume paths.
-        """
-
-        print("--- Getting resume paths by job id ---")
-
-        cursor = self.db_connection.cursor()
-
-        cursor = cursor.execute(
-            "SELECT id, resume_url FROM applications WHERE job_id = ?", (job_id,)
-        )
-
-        rows = cursor.fetchall()
-
-        return [dict(row) for row in rows]
-
-    def update_job(self, job: Job) -> Job:
-        """
-        Updates a job in the database.
-
-        Args:
-            job (Job): Job to update.
-        Returns:
-            Job: Updated job.
-        """
-
-        if job.id is None:
-            raise Exception("Failed to update: Job id is null")
-
-        cursor = self.db_connection.cursor()
-
-        cursor = cursor.execute("""
-            UPDATE jobs SET title = ?, company = ?, location = ?, type = ?, salary = ?, description = ?, requirements = ? WHERE id = ?
-        """, (job.id,))
-
-        self.db_connection.commit()
-
-        if cursor.rowcount != 1:
-            raise Exception("Failed to update job: No data returned")
-
-        return Job.from_dict(cursor.fetchone())
+        init_db()
 
     @tool
     def send_mail(subject: str, body: str, receiver_email: str):
@@ -218,10 +76,18 @@ class HRRecruitingGraph:
 
     @staticmethod
     def get_position(state):
+        """
+        Get position from current state.
+
+        Args:
+            state: Current state.
+
+        Returns:
+            dict: {"status": "received_position"}
+        """
         print(f"--- Received position: {state['position']} ---")
 
         return {"status": "received_position"}
-
 
     def make_jd(self, state):
         """
@@ -335,7 +201,7 @@ class HRRecruitingGraph:
 
         job_post_json = json.loads(state['job_post_json'])
         job = Job.from_dict(job_post_json)
-        state['job'] = self._create_job(job)  # Save created job to state
+        state['job'] = self.job_repo.create(job)  # Save created job to state
 
         print("--- sleeping... ---")
 
@@ -409,9 +275,9 @@ class HRRecruitingGraph:
 
         print(f"--- Fetching resumes for Job ID: {state['job'].id} ---")
 
-        self._populate_applications_for(state['job'].id)
+        populate_applications_for(state['job'].id)
 
-        resumes = self._get_resume_paths_by_job_id(state['job'].id)
+        resumes = self.job_application_repo.list_resumes_by_job_id(state['job'].id)
 
         if not resumes:
             raise RuntimeError(f"No applications found for Job id: {state['job'].id}")
@@ -427,37 +293,6 @@ class HRRecruitingGraph:
         print("---  Reviewed resumes. Moving to selection. ---")
 
         return {"status": "resume_reviewed", "selected_candidate_data": state['selected_candidate_data']}
-
-
-    def _populate_applications_for(self, job_id: int):
-        """
-        Populate applications for a job.
-
-        Args:
-            job_id: Job id in the DB.
-        """
-
-        print(f"--- Populating applications for job:  {job_id} ---")
-
-        db_connection = self.db_connection
-
-        resumes = [
-            {'name': 'Ahmed Mamdouh', 'email': 'amamdouhdeveloper@gmail.com', 'phone': '+201011111111', 'resume_url': 'https://drive.google.com/uc?export=download&id=1SAUCtK_FC0jHa14LyIDeGiH9ZJvf2L5W'},
-            {'name': 'Sohail Rashid', 'email': 'sohilrashid22@gmail.com', 'phone': '+201155555555', 'resume_url': 'https://drive.google.com/uc?export=download&id=1KH_4AJrvPtG_ZEFNGP0hWzLugzAMOXaK'}
-        ]
-
-        with db_connection:  # commit/rollback handled for you
-            cursor = db_connection.cursor()
-
-            for resume in resumes:
-                cursor.execute(
-                    """
-                    INSERT INTO applications (name, job_id, email, phone, resume_url)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
-                    (resume['name'], job_id, resume['email'], resume['phone'], resume['resume_url']),
-                )
-
 
     @staticmethod
     def approve_shortlisted_candidates(state):
@@ -502,22 +337,11 @@ class HRRecruitingGraph:
         print("Scheduling interviews....")
         print("* " * 22)
 
-        db_connection = self.db_connection
-        db_connection.row_factory = sqlite3.Row
-        cursor = db_connection.cursor()
-
-        rows = cursor.execute(
-            "SELECT id, date, time FROM time_slots WHERE is_available = 1",
-        ).fetchall()
-
-        available_time_slots = [dict(row) for row in rows]
+        available_time_slots = self.time_slot_repo.list_available_time_slots()
 
         selected_interview_time_slot_id = interrupt(f"Please select a time slot id from the following available ones: {available_time_slots}")
 
-        select_time_slot = cursor.execute(
-            "SELECT id, date, time FROM time_slots WHERE is_available = 1 AND id = ?",
-            (selected_interview_time_slot_id,)
-        ).fetchone()
+        select_time_slot = self.time_slot_repo.find_by(selected_interview_time_slot_id)
 
         return {"selected_interview_date": select_time_slot["date"], "selected_interview_time_slot": select_time_slot["time"]}
 
@@ -546,13 +370,18 @@ class HRRecruitingGraph:
         if not messages:
             print("--- Fallback to default prompt ---")
 
+            loader = TextLoader("companyinfo.txt", encoding='utf-8')
+            docs = loader.load()
+            company_context = docs[0].page_content
+
             # Fallback to default prompt if no messages
-            prompt_str = "Draft an email to {candidate} \n sending him an interview invitation email scheduled on {date} at {time_slot} for the position {position} and this job description {jd} and complete the Hiring process.".format(
+            prompt_str = "Based on the given company information {company_context}, draft an email to {candidate} \n sending him an interview invitation email scheduled on {date} at {time_slot} for the position {position} and this job description {jd} and complete the Hiring process.".format(
                 position=state.get('position', ''),
                 jd=state.get('jd', ''),
                 candidate=state['selected_candidate_data'],
                 time_slot=state['selected_interview_time_slot'],
                 date=state['selected_interview_date'],
+                company_context=company_context,
             )
 
             messages = [{"role": "user", "content": prompt_str}]
@@ -567,42 +396,6 @@ class HRRecruitingGraph:
         print(f"Gmail agent processing new messages: {state['messages']}")
 
         return state
-
-    @staticmethod
-    def route_jd_approval(state: HRRecruitingState) -> str:
-        if state["jd_approved"]:
-            return "create_job_posting_data"
-
-        return "jd_suggestions"
-
-    @staticmethod
-    def route_interview_schedule(state: HRRecruitingState) -> str:
-        print("* " * 22)
-        print(f"Routing based on interview scheduling decision: {state['schedule_interview']}")
-        print("* " * 22)
-
-        if state["schedule_interview"]:
-            return "schedule_interview"
-
-        return "tweak_job_post"
-
-    @staticmethod
-    def route_on_threshold(state: HRRecruitingState) -> str:
-        print("* " * 22)
-        print("Checking application threshold for routing...")
-        print("* " * 22)
-
-        current_count = state.get('current_number_of_application', 0)
-        threshold = state.get('application_threshold', 0)
-
-        if current_count >= threshold:
-            print("Router: Threshold MET. Reviewing.")
-
-            return "review_resume"
-
-        print("Router: Threshold NOT MET. Tweaking.")
-
-        return "tweak_job_post"
 
     def _build_graph(self):
         memory = self.memory_saver
@@ -630,7 +423,7 @@ class HRRecruitingGraph:
         graphBuilder.add_edge("make_jd", "approve_jd")
         graphBuilder.add_conditional_edges(
             "approve_jd",
-            self.route_jd_approval,
+            route_jd_approval,
             {
                 "create_job_posting_data": "create_job_posting_data",
                 "jd_suggestions": "jd_suggestions"
@@ -640,7 +433,7 @@ class HRRecruitingGraph:
         graphBuilder.add_edge("jd_suggestions", "make_jd")
         graphBuilder.add_conditional_edges(
             "check_application_threshold",
-            self.route_on_threshold,
+            route_on_threshold,
             {
                 "review_resume": "review_resume",
                 "tweak_job_post": "tweak_job_post"
@@ -651,7 +444,7 @@ class HRRecruitingGraph:
         graphBuilder.add_edge("post_job", "check_application_threshold")
         graphBuilder.add_conditional_edges(
             "approve_shortlisted_Candidates",
-            self.route_interview_schedule,
+            route_interview_schedule,
             {
                 "schedule_interview": "schedule_interview",
                 "tweak_job_post": "tweak_job_post"

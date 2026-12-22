@@ -18,3 +18,6 @@ Core Hardware	Wafer-Scale Engine (WSE-3), Custom CS-3 System, Power Delivery, an
 AI Software	Custom compiler, scheduler, and runtime, often using C/C++ and specialized APIs.
 AI Frameworks	Optimized support for PyTorch via a custom Cerebras API and Model Zoo.
 Developer Tools	Integrations with LangChain (langchain-cerebras), Hugging Face, OpenRouter, and standard OpenAI API compatible endpoints.
+
+3. Hiring team
+Hiring Manager name: David Raya.
