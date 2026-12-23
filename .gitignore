@@ -233,4 +233,3 @@ checkpoints.sqlite*
 # General files.
 .DS_Store
 .idea
-*.png

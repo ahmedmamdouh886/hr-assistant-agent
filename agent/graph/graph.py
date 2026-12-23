@@ -17,6 +17,7 @@ from domain.application.repository.application import ApplicationRepository
 from domain.timeSlots.repository.time_slot import TimeSlotRepository
 from langchain_community.document_loaders import TextLoader
 from .graphBuilder import GraphBuilder
+import uuid
 
 import sqlite3
 import json
@@ -467,7 +468,7 @@ class HRRecruitingGraph:
 if __name__ == "__main__":
     hr_graph = HRRecruitingGraph()
     initial_state = {"position": "Senior software engineer."}
-    thread_id = "thread-1"
+    thread_id = f"thread_{uuid.uuid4()}"
 
     print("----------------- Starting Graph Execution ------------------")
 
