@@ -2,12 +2,11 @@ from agent.graph.state import HRRecruitingState
 from langgraph.types import interrupt, Command
 from langsmith import traceable
 from langgraph.graph import StateGraph, START, END
-from agent.graph.tools import send_mail
+from agent.graph.tools import send_mail_tool
 from agent.llm.utils.RecruitingManager import RecruitingManager
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.checkpoint.sqlite import SqliteSaver
 from domain.job.model.job import Job
-from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
 from agent.llm.rag import PDFRAGPipeline
 from agent.graph.consts import NODE_NAME_TO_INTERRUPT_MESSAGE
@@ -46,7 +45,7 @@ class HRRecruitingGraph:
     """
 
     def __init__(self):
-        self.tools = [self.send_mail]
+        self.tools = [send_mail_tool]
         self.recruiting_manager = RecruitingManager()
         # By default, Python's sqlite3 module raises a ProgrammingError if you try to use a connection object in a different thread than the one that created it.
         # Setting check_same_thread to False bypasses that check.
@@ -378,24 +377,6 @@ class HRRecruitingGraph:
         print(f"Gmail agent processing new messages: {state['messages']}")
 
         return state
-
-    @tool
-    def send_mail(subject: str, body: str, receiver_email: str):
-        """
-        Send an email using Gmail's SMTP server with enhanced error handling and logging.
-
-        Args:
-            subject (str): Subject of the email.
-            body (str): Body content of the email.
-            receiver_email (str): Recipient's email address.
-
-        Returns:
-            str: Success or error message with detailed information.
-        """
-
-        print("--- Sending email tool. ---")
-
-        return send_mail(subject, body, receiver_email)
 
     def _build_graph(self):
         memory = self.memory_saver

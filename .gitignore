@@ -226,9 +226,7 @@ __marimo__/
 faiss_resume_full_db/
 
 # Sqlite
-checkpoints.sqlite
-test.sqlite
-checkpoints.sqlite*
+*.sqlite
 
 # General files.
 .DS_Store

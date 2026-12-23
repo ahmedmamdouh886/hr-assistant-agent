@@ -2,11 +2,32 @@ import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from langchain_core.tools import tool
 
 from dotenv import dotenv_values, find_dotenv, load_dotenv
 
 ENV_PATH = find_dotenv() or find_dotenv(usecwd=True)
 load_dotenv(ENV_PATH, override=True)
+
+
+@tool
+def send_mail_tool(subject: str, body: str, receiver_email: str):
+    """
+    Send an email using Gmail's SMTP server with enhanced error handling and logging.
+
+    Args:
+        subject (str): Subject of the email.
+        body (str): Body content of the email.
+        receiver_email (str): Recipient's email address.
+
+    Returns:
+        str: Success or error message with detailed information.
+    """
+
+    print("--- Sending email tool. ---")
+
+    return send_mail(subject, body, receiver_email)
+
 
 def send_mail(subject: str, body: str, receiver_email: str):
     """
