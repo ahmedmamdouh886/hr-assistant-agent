@@ -57,24 +57,6 @@ class HRRecruitingGraph:
         self.graph = self._build_graph()
         init_db()
 
-    @tool
-    def send_mail(subject: str, body: str, receiver_email: str):
-        """
-        Send an email using Gmail's SMTP server with enhanced error handling and logging.
-
-        Args:
-            subject (str): Subject of the email.
-            body (str): Body content of the email.
-            receiver_email (str): Recipient's email address.
-
-        Returns:
-            str: Success or error message with detailed information.
-        """
-
-        print("--- Sending email tool. ---")
-
-        return send_mail(subject, body, receiver_email)
-
     @staticmethod
     def get_position(state):
         """
@@ -117,25 +99,6 @@ class HRRecruitingGraph:
         jd = state['jd']
 
         return {"jd": jd, "jd_suggestions": suggestion, "status": "jd_created"}
-
-    @staticmethod
-    def jd_suggestions(state):
-        """
-        Suggest job description.
-
-        Args:
-            state: Current state.
-        Returns:
-            dict: {"jd_suggestions": ""}
-        """
-
-        suggestions = interrupt("Type any suggestions: ")
-
-        print("* " * 22)
-        print(f"JD suggestions: {suggestions}...")
-        print("* " * 22)
-
-        return {"jd_suggestions": suggestions}
 
     @staticmethod
     def approve_jd(state):
@@ -186,6 +149,25 @@ class HRRecruitingGraph:
 
         return {"job_post_json": job_post_json}
 
+    @staticmethod
+    def jd_suggestions(state):
+        """
+        Suggest job description.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"jd_suggestions": ""}
+        """
+
+        suggestions = interrupt("Type any suggestions: ")
+
+        print("* " * 22)
+        print(f"JD suggestions: {suggestions}...")
+        print("* " * 22)
+
+        return {"jd_suggestions": suggestions}
+
     def post_job(self, state):
         """
         Post a job.
@@ -209,7 +191,6 @@ class HRRecruitingGraph:
         time.sleep(100)
 
         return {"status": "job_posted", "job": state['job']}
-
 
     @staticmethod
     def check_application_threshold(state):
@@ -235,30 +216,6 @@ class HRRecruitingGraph:
             'application_threshold': threshold,
             'current_number_of_application': current_app_count
         }
-
-    def tweak_job_post(self, state):
-        """
-        Tweak a job description.
-
-        Args:
-            state: Current state.
-        Returns:
-            dict: {"job_post_json": ""}
-        """
-
-        print("* " * 22)
-        print("Tweaking job post...")
-        print("* " * 22)
-
-        print("--- In tweak job post node ---")
-        print("--- Since we are not getting enough applications, tweaking the Job Posting slightly. ---")
-
-        new_posting = self.recruiting_manager.tweak_job_description(state['jd'], state['job_post_json'])
-
-        print(f"Tweaked Job Posting Data: {new_posting}")
-
-        return {"job_post_json": new_posting}
-
 
     def review_resume(self, state):
         """
@@ -294,6 +251,29 @@ class HRRecruitingGraph:
         print("---  Reviewed resumes. Moving to selection. ---")
 
         return {"status": "resume_reviewed", "selected_candidate_data": state['selected_candidate_data']}
+
+    def tweak_job_post(self, state):
+        """
+        Tweak a job description.
+
+        Args:
+            state: Current state.
+        Returns:
+            dict: {"job_post_json": ""}
+        """
+
+        print("* " * 22)
+        print("Tweaking job post...")
+        print("* " * 22)
+
+        print("--- In tweak job post node ---")
+        print("--- Since we are not getting enough applications, tweaking the Job Posting slightly. ---")
+
+        new_posting = self.recruiting_manager.tweak_job_description(state['jd'], state['job_post_json'])
+
+        print(f"Tweaked Job Posting Data: {new_posting}")
+
+        return {"job_post_json": new_posting}
 
     @staticmethod
     def approve_shortlisted_candidates(state):
@@ -398,6 +378,24 @@ class HRRecruitingGraph:
 
         return state
 
+    @tool
+    def send_mail(subject: str, body: str, receiver_email: str):
+        """
+        Send an email using Gmail's SMTP server with enhanced error handling and logging.
+
+        Args:
+            subject (str): Subject of the email.
+            body (str): Body content of the email.
+            receiver_email (str): Recipient's email address.
+
+        Returns:
+            str: Success or error message with detailed information.
+        """
+
+        print("--- Sending email tool. ---")
+
+        return send_mail(subject, body, receiver_email)
+
     def _build_graph(self):
         memory = self.memory_saver
 
@@ -453,6 +451,13 @@ class HRRecruitingGraph:
             raise AttributeError(f"Method '{node_name}' not found on {self.__class__.__name__}")
 
     def draw_graph(self, save_path: str = "graph.png"):
+        """
+        Draw graph and save it to disk.
+
+        Args:
+            save_path (str): Image path.
+        """
+
         img_bytes = self.graph.get_graph().draw_mermaid_png()
         with open(save_path, "wb") as f:
             f.write(img_bytes)

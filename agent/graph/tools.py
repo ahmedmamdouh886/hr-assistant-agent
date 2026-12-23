@@ -8,20 +8,6 @@ from dotenv import dotenv_values, find_dotenv, load_dotenv
 ENV_PATH = find_dotenv() or find_dotenv(usecwd=True)
 load_dotenv(ENV_PATH, override=True)
 
-
-def validate_env():
-    """
-    Validate the environment variables.
-    """
-
-    missing = [n for n in ("EMAIL_USER", "EMAIL_PASSWORD") if not os.environ.get(n)]
-    if missing:
-        keys = list(dotenv_values(ENV_PATH)) if ENV_PATH else []
-        raise RuntimeError(
-            f"Missing: {', '.join(missing)} | .env used: {ENV_PATH or 'NOT FOUND'} "
-            f"| keys in it: {keys} | script: {__file__} | cwd: {os.getcwd()}"
-        )
-
 def send_mail(subject: str, body: str, receiver_email: str):
     """
     Send a plain-text email to receiver_email with the given subject and body.
@@ -60,3 +46,16 @@ def send_mail(subject: str, body: str, receiver_email: str):
         return f"Error: authentication failed, use a Gmail App Password. {e}"
     except Exception as e:
         return f"Error: {type(e).__name__}: {e}"
+
+def validate_env():
+    """
+    Validate the environment variables.
+    """
+
+    missing = [n for n in ("EMAIL_USER", "EMAIL_PASSWORD") if not os.environ.get(n)]
+    if missing:
+        keys = list(dotenv_values(ENV_PATH)) if ENV_PATH else []
+        raise RuntimeError(
+            f"Missing: {', '.join(missing)} | .env used: {ENV_PATH or 'NOT FOUND'} "
+            f"| keys in it: {keys} | script: {__file__} | cwd: {os.getcwd()}"
+        )
