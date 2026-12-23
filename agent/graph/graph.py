@@ -18,6 +18,7 @@ from domain.timeSlots.repository.time_slot import TimeSlotRepository
 from langchain_community.document_loaders import TextLoader
 from .graphBuilder import GraphBuilder
 import uuid
+from agent.graph.consts import LLM
 
 import sqlite3
 import json
@@ -340,7 +341,7 @@ class HRRecruitingGraph:
         print("Preparing interview invitation...")
         print("* " * 22)
 
-        tool_model = ChatOllama(model="qwen3:8b")
+        tool_model = ChatOllama(model=LLM)
         llm_with_tools = tool_model.bind_tools(self.tools)
 
         print(f"--- Gmail agent processing with llm tools: {llm_with_tools} ---")

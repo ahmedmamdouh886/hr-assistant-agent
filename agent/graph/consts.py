@@ -6,4 +6,5 @@ NODE_NAME_TO_INTERRUPT_MESSAGE = {
 }
 
 EMBEDDING_MODEL = "qwen3-embedding:0.6b"
-LLM = "gpt-oss:20b"
+# LLM = "gpt-oss:20b"
+LLM = "qwen3:8b"
