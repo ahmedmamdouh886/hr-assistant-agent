@@ -12,11 +12,11 @@ from langchain_ollama import ChatOllama
 from agent.llm.rag import PDFRAGPipeline
 from agent.graph.consts import NODE_NAME_TO_INTERRUPT_MESSAGE
 from agent.system_init import init_db, populate_applications_for
-from .routers import route_interview_schedule, route_jd_approval, route_on_threshold
 from domain.job.repository.job import JobRepository
 from domain.application.repository.application import ApplicationRepository
 from domain.timeSlots.repository.time_slot import TimeSlotRepository
 from langchain_community.document_loaders import TextLoader
+from .graphBuilder import GraphBuilder
 
 import sqlite3
 import json
@@ -211,7 +211,7 @@ class HRRecruitingGraph:
 
 
     @staticmethod
-    def check_application_threshold_node(state):
+    def check_application_threshold(state):
         """
         Check application threshold.
 
@@ -402,60 +402,54 @@ class HRRecruitingGraph:
 
         graphBuilder = StateGraph(HRRecruitingState)
 
-        # Add Nodes.
-        graphBuilder.add_node("get_position", self.get_position)
-        graphBuilder.add_node("make_jd", self.make_jd)
-        graphBuilder.add_node("approve_jd", self.approve_jd)
-        graphBuilder.add_node("jd_suggestions", self.jd_suggestions)
-        graphBuilder.add_node("create_job_posting_data", self.create_job_posting_data)
-        graphBuilder.add_node("post_job", self.post_job)
-        graphBuilder.add_node("tweak_job_post", self.tweak_job_post)
-        graphBuilder.add_node("review_resume", self.review_resume)
-        graphBuilder.add_node("approve_shortlisted_Candidates", self.approve_shortlisted_candidates)
-        graphBuilder.add_node("schedule_interview", self.schedule_interview)
-        graphBuilder.add_node("gmail_agent", self.gmail_agent)
+        # Add nodes.
+        for node in GraphBuilder.get_nodes():
+            self._validate_node_against_class_method(node)
+
+            method = getattr(self, node, None)
+
+            graphBuilder.add_node(node, method)
+
         graphBuilder.add_node("tools", ToolNode(self.tools))
-        graphBuilder.add_node("check_application_threshold", self.check_application_threshold_node)
 
         # Add edges.
-        graphBuilder.add_edge(START, "get_position")
-        graphBuilder.add_edge("get_position", "make_jd")
-        graphBuilder.add_edge("make_jd", "approve_jd")
-        graphBuilder.add_conditional_edges(
-            "approve_jd",
-            route_jd_approval,
-            {
-                "create_job_posting_data": "create_job_posting_data",
-                "jd_suggestions": "jd_suggestions"
-            }
-        )
-        graphBuilder.add_edge("create_job_posting_data", "post_job")
-        graphBuilder.add_edge("jd_suggestions", "make_jd")
-        graphBuilder.add_conditional_edges(
-            "check_application_threshold",
-            route_on_threshold,
-            {
-                "review_resume": "review_resume",
-                "tweak_job_post": "tweak_job_post"
-            }
-        )
-        graphBuilder.add_edge("review_resume", "approve_shortlisted_Candidates")
-        graphBuilder.add_edge("tweak_job_post", "post_job")
-        graphBuilder.add_edge("post_job", "check_application_threshold")
-        graphBuilder.add_conditional_edges(
-            "approve_shortlisted_Candidates",
-            route_interview_schedule,
-            {
-                "schedule_interview": "schedule_interview",
-                "tweak_job_post": "tweak_job_post"
-            }
-        )
-        graphBuilder.add_edge("schedule_interview", "gmail_agent")
-        graphBuilder.add_conditional_edges("gmail_agent", tools_condition)
+        for from_node, to_node in GraphBuilder.get_edges().items():
+            if from_node != START:
+                self._validate_node_against_class_method(from_node)
+
+            if to_node != END:
+                self._validate_node_against_class_method(to_node)
+
+            graphBuilder.add_edge(from_node, to_node)
+
         graphBuilder.add_edge("tools", END)
-        graphBuilder.add_edge("gmail_agent", END)
+
+        # Add conditional edges.
+        for conditional_edge in GraphBuilder.get_conditional_edges():
+            graphBuilder.add_conditional_edges(
+                conditional_edge['source'],
+                conditional_edge['path'],
+                conditional_edge['path_map'],
+            )
+
+        graphBuilder.add_conditional_edges("gmail_agent", tools_condition)
 
         return graphBuilder.compile(checkpointer = memory)
+
+    def _validate_node_against_class_method(self, node_name: str) -> None:
+        """
+        Validate the node against a class method.
+
+        Args:
+            node_name (str): Node name.
+        returns:
+            None
+        """
+
+        method = getattr(self, node_name, None)
+
+        if not callable(method):
+            raise AttributeError(f"Method '{node_name}' not found on {self.__class__.__name__}")
 
     def draw_graph(self, save_path: str = "graph.png"):
         img_bytes = self.graph.get_graph().draw_mermaid_png()
