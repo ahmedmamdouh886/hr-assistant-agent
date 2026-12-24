@@ -6,12 +6,14 @@ from agent.llm.models.JobListing import JobListing
 from langchain_community.document_loaders import TextLoader
 from typing import List
 from agent.graph.consts import LLM
+from agent.graph.tools import send_mail_tool
 from agent.llm.prompts import (
     CREATE_JOB_DESCRIPTION_PROMPT,
     CHANGE_JOB_DESCRIPTION_PROMPT,
     CREATE_POST_LISTING_DATA_PROMPT,
     TWEAK_JOB_DESCRIPTION_PROMPT,
-    REVIEW_RESUMES_PROMPT
+    REVIEW_RESUMES_PROMPT,
+    DRAFT_EMAIL_INTERVIEW_INVITATION
 )
 
 class RecruitingManager:
@@ -27,6 +29,7 @@ class RecruitingManager:
 
     def __init__(self):
         self.llm = ChatOllama(temperature = 0, model = LLM)
+        self.tools = [send_mail_tool]
         self.JobListingParser = PydanticOutputParser(pydantic_object = JobListing)
 
     def create_job_description(self, position: str) -> str:
@@ -45,7 +48,7 @@ class RecruitingManager:
         company_context = docs[0].page_content
 
         prompt = PromptTemplate.from_template(
-            CREATE_JOB_DESCRIPTION_PROMPT
+            template = CREATE_JOB_DESCRIPTION_PROMPT
         )
 
         chain = prompt | self.llm
@@ -70,7 +73,7 @@ class RecruitingManager:
         """
 
         prompt = PromptTemplate.from_template(
-            CHANGE_JOB_DESCRIPTION_PROMPT
+            template = CHANGE_JOB_DESCRIPTION_PROMPT
         )
 
         chain = prompt | self.llm
@@ -149,7 +152,7 @@ class RecruitingManager:
         """
 
         prompt = PromptTemplate.from_template(
-            REVIEW_RESUMES_PROMPT
+            template = REVIEW_RESUMES_PROMPT
         )
 
         chain = prompt | self.llm
@@ -160,3 +163,43 @@ class RecruitingManager:
         })
 
         return response.content.splitlines()
+
+
+    def generate_and_send_email_interview_invitation(self, content: list, par_variables: dict):
+        """
+        Generate and send email interview invitation.
+
+        Args:
+            content (str): Current content.
+            par_variables (dict): Partial variables of the template.
+        Returns:
+            dict: state.
+        """
+
+        llm_with_tools = self.llm.bind_tools(self.tools)
+
+        print(f"--- Gmail agent processing with llm tools: {llm_with_tools} ---")
+
+        # Use the last user message as input
+        messages = content if content else []
+        print(f"--- Gmail agent processing current messages: {messages} ---")
+        if not messages:
+            print("--- Fallback to default prompt ---")
+
+            loader = TextLoader("companyinfo.txt", encoding='utf-8')
+            docs = loader.load()
+            company_context = docs[0].page_content
+
+            # Fallback to default prompt if no messages
+            prompt_str = DRAFT_EMAIL_INTERVIEW_INVITATION.format(
+                    position = par_variables['position'],
+                    jd = par_variables['jd'],
+                    candidate = par_variables['candidate'],
+                    time_slot = par_variables['time_slot'],
+                    date = par_variables['date'],
+                    company_context = company_context,
+            )
+
+            messages = [{"role": "user", "content": prompt_str}]
+
+        return llm_with_tools.invoke(messages)

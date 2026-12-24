@@ -326,9 +326,10 @@ class HRRecruitingGraph:
 
         return {"selected_interview_date": select_time_slot["date"], "selected_interview_time_slot": select_time_slot["time"]}
 
+
     def gmail_agent(self, state):
         """
-        Schedule an interview.
+        Generate and send email interview invitation.
 
         Args:
             state: Current state.
@@ -340,34 +341,17 @@ class HRRecruitingGraph:
         print("Preparing interview invitation...")
         print("* " * 22)
 
-        tool_model = ChatOllama(model=LLM)
-        llm_with_tools = tool_model.bind_tools(self.tools)
-
-        print(f"--- Gmail agent processing with llm tools: {llm_with_tools} ---")
-
-        # Use the last user message as input
         messages = state.get("messages", [])
-        print(f"--- Gmail agent processing current messages: {messages} ---")
-        if not messages:
-            print("--- Fallback to default prompt ---")
-
-            loader = TextLoader("companyinfo.txt", encoding='utf-8')
-            docs = loader.load()
-            company_context = docs[0].page_content
-
-            # Fallback to default prompt if no messages
-            prompt_str = "Based on the given company information {company_context}, draft an email to {candidate} \n sending him an interview invitation email scheduled on {date} at {time_slot} for the position {position} and this job description {jd} and complete the Hiring process.".format(
-                position=state.get('position', ''),
-                jd=state.get('jd', ''),
-                candidate=state['selected_candidate_data'],
-                time_slot=state['selected_interview_time_slot'],
-                date=state['selected_interview_date'],
-                company_context=company_context,
-            )
-
-            messages = [{"role": "user", "content": prompt_str}]
-
-        response = llm_with_tools.invoke(messages)
+        response = self.recruiting_manager.generate_and_send_email_interview_invitation(
+            messages,
+            {
+                'position': state.get('position', ''),
+                'jd': state.get('jd', ''),
+                'candidate': state['selected_candidate_data'],
+                'time_slot': state['selected_interview_time_slot'],
+                'date': state['selected_interview_date'],
+            }
+        )
 
         print("Gmail agent result:", response)
 

@@ -33,3 +33,13 @@ Review the following resumes against the job description: {jd}. \n
 Resumes: {resumes}. \n
 Return a list of the most suitable candidates.
 """
+
+DRAFT_EMAIL_INTERVIEW_INVITATION = """
+Based on the given company information: {company_context},
+draft an email to {candidate}
+sending him an interview invitation email scheduled 
+on {date} at {time_slot} 
+for the position {position} 
+and this job description {jd} 
+and complete the Hiring process.
+"""
