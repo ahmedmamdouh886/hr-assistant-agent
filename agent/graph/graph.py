@@ -394,6 +394,7 @@ class HRRecruitingGraph:
                 conditional_edge['path_map'],
             )
 
+        # Routes to "tools" if tool calls exist
         graphBuilder.add_conditional_edges("gmail_agent", tools_condition)
 
         return graphBuilder.compile(checkpointer = memory)

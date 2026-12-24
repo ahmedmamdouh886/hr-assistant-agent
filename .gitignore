@@ -226,7 +226,7 @@ __marimo__/
 faiss_resume_full_db/
 
 # Sqlite
-*.sqlite
+*sqlite*
 
 # General files.
 .DS_Store
