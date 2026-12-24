@@ -7,17 +7,14 @@ from agent.llm.utils.RecruitingManager import RecruitingManager
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.checkpoint.sqlite import SqliteSaver
 from domain.job.model.job import Job
-from langchain_ollama import ChatOllama
 from agent.llm.rag import PDFRAGPipeline
 from agent.graph.consts import NODE_NAME_TO_INTERRUPT_MESSAGE
 from agent.system_init import init_db, populate_applications_for
 from domain.job.repository.job import JobRepository
 from domain.application.repository.application import ApplicationRepository
 from domain.timeSlots.repository.time_slot import TimeSlotRepository
-from langchain_community.document_loaders import TextLoader
 from .graphBuilder import GraphBuilder
 import uuid
-from agent.graph.consts import LLM
 
 import sqlite3
 import json
