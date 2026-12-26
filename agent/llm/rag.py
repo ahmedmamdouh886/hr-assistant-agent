@@ -1,19 +1,21 @@
-from typing import List, Dict, Optional
-from langchain_pymupdf4llm import PyMuPDF4LLMLoader
-from langchain_core.documents import Document
-from langchain_community.vectorstores import FAISS
-from langchain_ollama import ChatOllama, OllamaEmbeddings
-from dotenv import load_dotenv
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import PydanticOutputParser
-from agent.llm.models.CandidateSummary import CandidateSummary
-from agent.graph.consts import LLM, EMBEDDING_MODEL
-
 import os
 import shutil
+from typing import Dict, List, Optional
+
 import requests
+from dotenv import load_dotenv
+from langchain_community.vectorstores import FAISS
+from langchain_core.documents import Document
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_ollama import ChatOllama, OllamaEmbeddings
+from langchain_pymupdf4llm import PyMuPDF4LLMLoader
+
+from agent.graph.consts import EMBEDDING_MODEL, LLM
+from agent.llm.models.CandidateSummary import CandidateSummary
 
 load_dotenv()
+
 
 class PDFRAGPipeline:
     """
@@ -28,19 +30,21 @@ class PDFRAGPipeline:
     """
 
     def __init__(
-            self,
-            db_path: str = "faiss_resume_full_db",
-            download_dir: str = "resumes",
-            model_name: str = LLM
+        self,
+        db_path: str = "faiss_resume_full_db",
+        download_dir: str = "resumes",
+        model_name: str = LLM,
     ):
-        self.candidateSummaryParser = PydanticOutputParser(pydantic_object = CandidateSummary)
+        self.candidateSummaryParser = PydanticOutputParser(
+            pydantic_object=CandidateSummary
+        )
         self.db_path = db_path
         self.download_dir = download_dir
 
         os.makedirs(download_dir, exist_ok=True)
 
-        self.embeddings = OllamaEmbeddings(model = EMBEDDING_MODEL)
-        self.llm = ChatOllama(model = model_name)
+        self.embeddings = OllamaEmbeddings(model=EMBEDDING_MODEL)
+        self.llm = ChatOllama(model=model_name)
         self.vectorstore: Optional[FAISS] = None
 
     # ------------------------
@@ -80,8 +84,8 @@ class PDFRAGPipeline:
             full_text = "\n".join([p.page_content for p in pages])
 
             doc = Document(
-                page_content = full_text,
-                metadata = {
+                page_content=full_text,
+                metadata={
                     "filename": os.path.basename(file_path),
                     "source": file_path,
                 },
@@ -115,9 +119,7 @@ class PDFRAGPipeline:
         print(f"📂 Loading FAISS DB from '{self.db_path}' ...")
 
         self.vectorstore = FAISS.load_local(
-            self.db_path,
-            self.embeddings,
-            allow_dangerous_deserialization=True
+            self.db_path, self.embeddings, allow_dangerous_deserialization=True
         )
 
         print("✅ FAISS database loaded successfully")
@@ -127,9 +129,13 @@ class PDFRAGPipeline:
     # ------------------------
     def query(self, jd: str, top_k: int = 1) -> CandidateSummary:
         if not self.vectorstore:
-            raise ValueError("❌ FAISS index not loaded. Run build_faiss_index() or load_faiss_index().")
+            raise ValueError(
+                "❌ FAISS index not loaded. Run build_faiss_index() or load_faiss_index()."
+            )
 
-        retriever = self.vectorstore.as_retriever(search_type="similarity", search_kwargs={"k": top_k})
+        retriever = self.vectorstore.as_retriever(
+            search_type="similarity", search_kwargs={"k": top_k}
+        )
 
         documents = retriever.invoke(jd)
 
@@ -143,11 +149,13 @@ class PDFRAGPipeline:
 
         chain = prompt | structured_llm
 
-        candidate_summary = chain.invoke({
-            "JD": jd,
-            "documents": documents,
-            "format_instruction": self.candidateSummaryParser.get_format_instructions()
-        })
+        candidate_summary = chain.invoke(
+            {
+                "JD": jd,
+                "documents": documents,
+                "format_instruction": self.candidateSummaryParser.get_format_instructions(),
+            }
+        )
 
         print("✅ Query completed.")
 
@@ -168,17 +176,22 @@ class PDFRAGPipeline:
 
         return candidate_summary
 
+
 # ==============================================
 # 🧠 Example Usage
 # ==============================================
 if __name__ == "__main__":
     resume = [
-        {'resume_url': 'https://drive.google.com/uc?export=download&id=1SAUCtK_FC0jHa14LyIDeGiH9ZJvf2L5W'},
-        {'resume_url': 'https://drive.google.com/uc?export=download&id=1KH_4AJrvPtG_ZEFNGP0hWzLugzAMOXaK'}
+        {
+            "resume_url": "https://drive.google.com/uc?export=download&id=1SAUCtK_FC0jHa14LyIDeGiH9ZJvf2L5W"
+        },
+        {
+            "resume_url": "https://drive.google.com/uc?export=download&id=1KH_4AJrvPtG_ZEFNGP0hWzLugzAMOXaK"
+        },
     ]
 
     # Initialize pipeline
-    rag = PDFRAGPipeline(model_name= LLM)
+    rag = PDFRAGPipeline(model_name=LLM)
 
     # 1️⃣ Download PDFs
     pdf_files = rag.download_pdfs(resume)

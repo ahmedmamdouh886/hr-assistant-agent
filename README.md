@@ -202,6 +202,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔮 Roadmap
 
 ### Upcoming Features
+- [ ] Candidate evaluation score.
+- [ ] Candidate gaps.
 - [ ] Advanced analytics dashboard.
 - [ ] Integration with popular ATS systems
 - [ ] Mobile application
@@ -213,3 +215,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [ ] Advanced caching strategies
 - [ ] Real-time collaboration features
 - [ ] Enhanced error recovery mechanisms
+- [ ] Retry mechanism for reliability/availability.
+

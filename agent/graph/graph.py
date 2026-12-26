@@ -1,28 +1,30 @@
-from agent.graph.state import HRRecruitingState
-from langgraph.types import interrupt, Command
-from langsmith import traceable
-from langgraph.graph import StateGraph, START, END
-from agent.graph.tools import send_mail_tool
-from agent.llm.utils.RecruitingManager import RecruitingManager
-from langgraph.prebuilt import ToolNode, tools_condition
-from langgraph.checkpoint.sqlite import SqliteSaver
-from domain.job.model.job import Job
-from agent.llm.rag import PDFRAGPipeline
-from agent.graph.consts import NODE_NAME_TO_INTERRUPT_MESSAGE
-from agent.system_init import init_db, populate_applications_for
-from domain.job.repository.job import JobRepository
-from domain.application.repository.application import ApplicationRepository
-from domain.timeSlots.repository.time_slot import TimeSlotRepository
-from .graphBuilder import GraphBuilder
+import json
+import sqlite3
+import time
 import uuid
 
-import sqlite3
-import json
-import time
+from dotenv import find_dotenv, load_dotenv
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.types import Command, interrupt
+from langsmith import traceable
 
-from dotenv import load_dotenv, find_dotenv
+from agent.graph.consts import NODE_NAME_TO_INTERRUPT_MESSAGE
+from agent.graph.state import HRRecruitingState
+from agent.graph.tools import send_mail_tool
+from agent.llm.rag import PDFRAGPipeline
+from agent.llm.utils.RecruitingManager import RecruitingManager
+from agent.system_init import init_db, populate_applications_for
+from domain.application.repository.application import ApplicationRepository
+from domain.job.model.job import Job
+from domain.job.repository.job import JobRepository
+from domain.timeSlots.repository.time_slot import TimeSlotRepository
+
+from .graphBuilder import GraphBuilder
 
 load_dotenv(find_dotenv())
+
 
 class HRRecruitingGraph:
     """
@@ -46,8 +48,10 @@ class HRRecruitingGraph:
         self.recruiting_manager = RecruitingManager()
         # By default, Python's sqlite3 module raises a ProgrammingError if you try to use a connection object in a different thread than the one that created it.
         # Setting check_same_thread to False bypasses that check.
-        self.db_connection = sqlite3.connect(database = "checkpoints.sqlite", check_same_thread = False)
-        self.memory_saver = SqliteSaver(conn = self.db_connection)
+        self.db_connection = sqlite3.connect(
+            database="checkpoints.sqlite", check_same_thread=False
+        )
+        self.memory_saver = SqliteSaver(conn=self.db_connection)
         self.job_repo = JobRepository(self.db_connection)
         self.job_application_repo = ApplicationRepository(self.db_connection)
         self.time_slot_repo = TimeSlotRepository(self.db_connection)
@@ -79,7 +83,7 @@ class HRRecruitingGraph:
             dict: {"jd": "", "jd_suggestions": "", "status": "jd_created"}
         """
 
-        suggestion = state.get('jd_suggestions', '')
+        suggestion = state.get("jd_suggestions", "")
 
         print("* " * 22)
         print("Making Job description...")
@@ -87,13 +91,17 @@ class HRRecruitingGraph:
 
         if suggestion == "":
             print(f"--- Entering JD creation for First Time... ---")
-            state['jd'] = self.recruiting_manager.create_job_description(state['position'])
+            state["jd"] = self.recruiting_manager.create_job_description(
+                state["position"]
+            )
         else:
             print(f"--- Entering JD modification with suggestions: {suggestion}... ---")
-            state['jd'] = self.recruiting_manager.change_job_description(state['jd'], suggestion)
+            state["jd"] = self.recruiting_manager.change_job_description(
+                state["jd"], suggestion
+            )
             print(f"--- Modified JD: {state['jd']} ---")
 
-        jd = state['jd']
+        jd = state["jd"]
 
         return {"jd": jd, "jd_suggestions": suggestion, "status": "jd_created"}
 
@@ -140,7 +148,7 @@ class HRRecruitingGraph:
         print("Creating job posting data...")
         print("* " * 22)
 
-        job_post_json = self.recruiting_manager.create_post_listing_data(state['jd'])
+        job_post_json = self.recruiting_manager.create_post_listing_data(state["jd"])
 
         print(f"--- Created Job Posting Data: {job_post_json} ---")
 
@@ -179,15 +187,15 @@ class HRRecruitingGraph:
         print("Posting job...")
         print("* " * 22)
 
-        job_post_json = json.loads(state['job_post_json'])
+        job_post_json = json.loads(state["job_post_json"])
         job = Job.from_dict(job_post_json)
-        state['job'] = self.job_repo.create(job)  # Save created job to state
+        state["job"] = self.job_repo.create(job)  # Save created job to state
 
         print("--- sleeping... ---")
 
         time.sleep(100)
 
-        return {"status": "job_posted", "job": state['job']}
+        return {"status": "job_posted", "job": state["job"]}
 
     @staticmethod
     def check_application_threshold(state):
@@ -207,11 +215,13 @@ class HRRecruitingGraph:
         threshold = 5
         current_app_count = 6
 
-        print(f"--- Application threshold set to: {threshold}. Current count: {current_app_count} ---")
+        print(
+            f"--- Application threshold set to: {threshold}. Current count: {current_app_count} ---"
+        )
 
         return {
-            'application_threshold': threshold,
-            'current_number_of_application': current_app_count
+            "application_threshold": threshold,
+            "current_number_of_application": current_app_count,
         }
 
     def review_resume(self, state):
@@ -230,9 +240,9 @@ class HRRecruitingGraph:
 
         print(f"--- Fetching resumes for Job ID: {state['job'].id} ---")
 
-        populate_applications_for(state['job'].id)
+        populate_applications_for(state["job"].id)
 
-        resumes = self.job_application_repo.list_resumes_by_job_id(state['job'].id)
+        resumes = self.job_application_repo.list_resumes_by_job_id(state["job"].id)
 
         if not resumes:
             raise RuntimeError(f"No applications found for Job id: {state['job'].id}")
@@ -241,13 +251,16 @@ class HRRecruitingGraph:
 
         # Initialize RAG pipeline
         rag = PDFRAGPipeline()
-        candidate_summary = rag.full_run(resumes, state['jd'])
-        state['selected_candidate_data'] = candidate_summary
+        candidate_summary = rag.full_run(resumes, state["jd"])
+        state["selected_candidate_data"] = candidate_summary
 
         print(f"---  Selected Candidate: {state['selected_candidate_data']} ---")
         print("---  Reviewed resumes. Moving to selection. ---")
 
-        return {"status": "resume_reviewed", "selected_candidate_data": state['selected_candidate_data']}
+        return {
+            "status": "resume_reviewed",
+            "selected_candidate_data": state["selected_candidate_data"],
+        }
 
     def tweak_job_post(self, state):
         """
@@ -264,9 +277,13 @@ class HRRecruitingGraph:
         print("* " * 22)
 
         print("--- In tweak job post node ---")
-        print("--- Since we are not getting enough applications, tweaking the Job Posting slightly. ---")
+        print(
+            "--- Since we are not getting enough applications, tweaking the Job Posting slightly. ---"
+        )
 
-        new_posting = self.recruiting_manager.tweak_job_description(state['jd'], state['job_post_json'])
+        new_posting = self.recruiting_manager.tweak_job_description(
+            state["jd"], state["job_post_json"]
+        )
 
         print(f"Tweaked Job Posting Data: {new_posting}")
 
@@ -287,7 +304,9 @@ class HRRecruitingGraph:
         print("Approving Candidates...")
         print("* " * 22)
 
-        decision = interrupt("Waiting for candidate selection approval and to proceed with interview.")
+        decision = interrupt(
+            "Waiting for candidate selection approval and to proceed with interview."
+        )
 
         # Graph resumed with a decision. Process it.
         if decision == "yes":
@@ -317,12 +336,16 @@ class HRRecruitingGraph:
 
         available_time_slots = self.time_slot_repo.list_available_time_slots()
 
-        selected_interview_time_slot_id = interrupt(f"Please select a time slot id from the following available ones: {available_time_slots}")
+        selected_interview_time_slot_id = interrupt(
+            f"Please select a time slot id from the following available ones: {available_time_slots}"
+        )
 
         select_time_slot = self.time_slot_repo.find_by(selected_interview_time_slot_id)
 
-        return {"selected_interview_date": select_time_slot["date"], "selected_interview_time_slot": select_time_slot["time"]}
-
+        return {
+            "selected_interview_date": select_time_slot["date"],
+            "selected_interview_time_slot": select_time_slot["time"],
+        }
 
     def gmail_agent(self, state):
         """
@@ -342,12 +365,12 @@ class HRRecruitingGraph:
         response = self.recruiting_manager.generate_and_send_email_interview_invitation(
             messages,
             {
-                'position': state.get('position', ''),
-                'jd': state.get('jd', ''),
-                'candidate': state['selected_candidate_data'],
-                'time_slot': state['selected_interview_time_slot'],
-                'date': state['selected_interview_date'],
-            }
+                "position": state.get("position", ""),
+                "jd": state.get("jd", ""),
+                "candidate": state["selected_candidate_data"],
+                "time_slot": state["selected_interview_time_slot"],
+                "date": state["selected_interview_date"],
+            },
         )
 
         print("Gmail agent result:", response)
@@ -389,15 +412,15 @@ class HRRecruitingGraph:
         # Add conditional edges.
         for conditional_edge in GraphBuilder.get_conditional_edges():
             graphBuilder.add_conditional_edges(
-                conditional_edge['source'],
-                conditional_edge['path'],
-                conditional_edge['path_map'],
+                conditional_edge["source"],
+                conditional_edge["path"],
+                conditional_edge["path_map"],
             )
 
         # Routes to "tools" if tool calls exist
         graphBuilder.add_conditional_edges("gmail_agent", tools_condition)
 
-        return graphBuilder.compile(checkpointer = memory)
+        return graphBuilder.compile(checkpointer=memory)
 
     def _validate_node_against_class_method(self, node_name: str) -> None:
         """
@@ -412,7 +435,9 @@ class HRRecruitingGraph:
         method = getattr(self, node_name, None)
 
         if not callable(method):
-            raise AttributeError(f"Method '{node_name}' not found on {self.__class__.__name__}")
+            raise AttributeError(
+                f"Method '{node_name}' not found on {self.__class__.__name__}"
+            )
 
     def draw_graph(self, save_path: str = "graph.png"):
         """
@@ -451,11 +476,13 @@ if __name__ == "__main__":
     print("\n ---------------- Initial Run Result ----------------")
 
     # The main loop to handle interruptions
-    while '__interrupt__' in current_result:
+    while "__interrupt__" in current_result:
         # The key '__interrupt__' often contains the name of the node that interrupted
-        interruption_node = current_result['__interrupt__']
+        interruption_node = current_result["__interrupt__"]
 
-        print(f"\n --------------- Graph Interrupted at '{interruption_node}'. Resuming with approval. -----------------")
+        print(
+            f"\n --------------- Graph Interrupted at '{interruption_node}'. Resuming with approval. -----------------"
+        )
 
         # --- Handle Specific Interruption Logic ---
 
@@ -475,15 +502,14 @@ if __name__ == "__main__":
 
         # The 'resume' argument is the positional argument for the state update,
         # which is what the next node will process.
-        approval_command = Command(resume = decision)
+        approval_command = Command(resume=decision)
 
         # 2. Call graph.invoke with the Command object to continue execution
-        print(f"\n -------------- Resuming Graph execution from '{interruption_node}' with decision: '{decision}' ----------------")
-
-        current_result = hr_graph.graph.invoke(
-            approval_command,
-            config = configuration
+        print(
+            f"\n -------------- Resuming Graph execution from '{interruption_node}' with decision: '{decision}' ----------------"
         )
+
+        current_result = hr_graph.graph.invoke(approval_command, config=configuration)
 
         print("\n ---------------- Run Result after Resume -----------------")
 

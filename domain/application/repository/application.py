@@ -1,7 +1,8 @@
 import sqlite3
-from typing import List, Any
+from typing import Any, List
 
 from domain.application.model.application import Application
+
 
 class ApplicationRepository:
     def __init__(self, conn: sqlite3.Connection) -> None:
@@ -17,9 +18,11 @@ class ApplicationRepository:
                 VALUES (?, ?, ?, ?, ?)
                 """,
                 (
-                    application.name, application.job_id,
-                    application.email, application.phone,
-                    application.resume_url
+                    application.name,
+                    application.job_id,
+                    application.email,
+                    application.phone,
+                    application.resume_url,
                 ),
             )
 

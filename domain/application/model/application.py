@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
+
 
 @dataclass
 class Application:
@@ -15,12 +16,12 @@ class Application:
         """Create a Job application from a dict."""
 
         return cls(
-            id = data.get("id", None),
-            job_id = data["job_id"],
-            name = data["name"],
-            email = data.get("email"),
-            phone = data.get("phone"),
-            resume_url = data.get("resume_url")
+            id=data.get("id", None),
+            job_id=data["job_id"],
+            name=data["name"],
+            email=data.get("email"),
+            phone=data.get("phone"),
+            resume_url=data.get("resume_url"),
         )
 
     def to_dict(self):

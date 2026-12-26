@@ -1,5 +1,7 @@
-from langgraph.graph import START, END
+from langgraph.graph import END, START
+
 from .routers import route_interview_schedule, route_jd_approval, route_on_threshold
+
 
 class GraphBuilder:
 
@@ -43,23 +45,23 @@ class GraphBuilder:
                 "path": route_jd_approval,
                 "path_map": {
                     "create_job_posting_data": "create_job_posting_data",
-                    "jd_suggestions": "jd_suggestions"
-                }
+                    "jd_suggestions": "jd_suggestions",
+                },
             },
             {
                 "source": "check_application_threshold",
                 "path": route_on_threshold,
                 "path_map": {
                     "review_resume": "review_resume",
-                    "tweak_job_post": "tweak_job_post"
-                }
+                    "tweak_job_post": "tweak_job_post",
+                },
             },
             {
                 "source": "approve_shortlisted_candidates",
                 "path": route_interview_schedule,
                 "path_map": {
                     "schedule_interview": "schedule_interview",
-                    "tweak_job_post": "tweak_job_post"
-                }
+                    "tweak_job_post": "tweak_job_post",
+                },
             },
         ]

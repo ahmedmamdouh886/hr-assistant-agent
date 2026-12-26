@@ -1,20 +1,22 @@
-from langchain_core.output_parsers import PydanticOutputParser
-from langchain_ollama import ChatOllama
-from langchain_core.prompts import PromptTemplate
-from langchain_core.prompts import ChatPromptTemplate
-from agent.llm.models.JobListing import JobListing
-from langchain_community.document_loaders import TextLoader
 from typing import List
+
+from langchain_community.document_loaders import TextLoader
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
+from langchain_ollama import ChatOllama
+
 from agent.graph.consts import LLM
 from agent.graph.tools import send_mail_tool
+from agent.llm.models.JobListing import JobListing
 from agent.llm.prompts import (
-    CREATE_JOB_DESCRIPTION_PROMPT,
     CHANGE_JOB_DESCRIPTION_PROMPT,
+    CREATE_JOB_DESCRIPTION_PROMPT,
     CREATE_POST_LISTING_DATA_PROMPT,
-    TWEAK_JOB_DESCRIPTION_PROMPT,
+    DRAFT_EMAIL_INTERVIEW_INVITATION,
     REVIEW_RESUMES_PROMPT,
-    DRAFT_EMAIL_INTERVIEW_INVITATION
+    TWEAK_JOB_DESCRIPTION_PROMPT,
 )
+
 
 class RecruitingManager:
     """
@@ -28,9 +30,9 @@ class RecruitingManager:
     """
 
     def __init__(self):
-        self.llm = ChatOllama(temperature = 0, model = LLM)
+        self.llm = ChatOllama(temperature=0, model=LLM)
         self.tools = [send_mail_tool]
-        self.JobListingParser = PydanticOutputParser(pydantic_object = JobListing)
+        self.JobListingParser = PydanticOutputParser(pydantic_object=JobListing)
 
     def create_job_description(self, position: str) -> str:
         """
@@ -43,20 +45,17 @@ class RecruitingManager:
             str: Created job description.
         """
 
-        loader = TextLoader("companyinfo.txt" ,encoding='utf-8')
+        loader = TextLoader("companyinfo.txt", encoding="utf-8")
         docs = loader.load()
         company_context = docs[0].page_content
 
-        prompt = PromptTemplate.from_template(
-            template = CREATE_JOB_DESCRIPTION_PROMPT
-        )
+        prompt = PromptTemplate.from_template(template=CREATE_JOB_DESCRIPTION_PROMPT)
 
         chain = prompt | self.llm
 
-        response = chain.invoke({
-            "position": position,
-            "company_context": company_context
-        })
+        response = chain.invoke(
+            {"position": position, "company_context": company_context}
+        )
 
         return response.content
 
@@ -72,16 +71,11 @@ class RecruitingManager:
             str: Changed job description.
         """
 
-        prompt = PromptTemplate.from_template(
-            template = CHANGE_JOB_DESCRIPTION_PROMPT
-        )
+        prompt = PromptTemplate.from_template(template=CHANGE_JOB_DESCRIPTION_PROMPT)
 
         chain = prompt | self.llm
 
-        response = chain.invoke({
-            "jd": jd,
-            "suggestions": suggestions
-        })
+        response = chain.invoke({"jd": jd, "suggestions": suggestions})
 
         return response.content
 
@@ -97,19 +91,21 @@ class RecruitingManager:
         """
 
         prompt = ChatPromptTemplate.from_template(
-            template = CREATE_POST_LISTING_DATA_PROMPT
+            template=CREATE_POST_LISTING_DATA_PROMPT
         )
 
         structured_llm = self.llm.with_structured_output(JobListing)
 
         chain = prompt | structured_llm
 
-        response = chain.invoke({
-            "jd": jd,
-            "format_instruction": self.JobListingParser.get_format_instructions()
-        })
+        response = chain.invoke(
+            {
+                "jd": jd,
+                "format_instruction": self.JobListingParser.get_format_instructions(),
+            }
+        )
 
-        return response.model_dump_json(indent = 2)
+        return response.model_dump_json(indent=2)
 
     def tweak_job_description(self, jd: str, post_listing: JobListing) -> str:
         """
@@ -123,21 +119,21 @@ class RecruitingManager:
             str: formatted JSON.
         """
 
-        prompt = ChatPromptTemplate.from_template(
-            template = TWEAK_JOB_DESCRIPTION_PROMPT
-        )
+        prompt = ChatPromptTemplate.from_template(template=TWEAK_JOB_DESCRIPTION_PROMPT)
 
         structured_llm = self.llm.with_structured_output(JobListing)
 
         chain = prompt | structured_llm
 
-        response = chain.invoke({
-            "jd": jd,
-            "post_listing": post_listing,
-            "format_instruction": self.JobListingParser.get_format_instructions()
-        })
+        response = chain.invoke(
+            {
+                "jd": jd,
+                "post_listing": post_listing,
+                "format_instruction": self.JobListingParser.get_format_instructions(),
+            }
+        )
 
-        return response.model_dump_json(indent = 2)
+        return response.model_dump_json(indent=2)
 
     def review_resumes(self, resumes: List[str], jd: str) -> List[str]:
         """
@@ -151,21 +147,17 @@ class RecruitingManager:
             List[str]: List of string.
         """
 
-        prompt = PromptTemplate.from_template(
-            template = REVIEW_RESUMES_PROMPT
-        )
+        prompt = PromptTemplate.from_template(template=REVIEW_RESUMES_PROMPT)
 
         chain = prompt | self.llm
 
-        response = chain.invoke({
-            "jd": jd,
-            "resumes": resumes
-        })
+        response = chain.invoke({"jd": jd, "resumes": resumes})
 
         return response.content.splitlines()
 
-
-    def generate_and_send_email_interview_invitation(self, content: list, par_variables: dict):
+    def generate_and_send_email_interview_invitation(
+        self, content: list, par_variables: dict
+    ):
         """
         Generate and send email interview invitation.
 
@@ -186,18 +178,18 @@ class RecruitingManager:
         if not messages:
             print("--- Fallback to default prompt ---")
 
-            loader = TextLoader("companyinfo.txt", encoding='utf-8')
+            loader = TextLoader("companyinfo.txt", encoding="utf-8")
             docs = loader.load()
             company_context = docs[0].page_content
 
             # Fallback to default prompt if no messages
             prompt_str = DRAFT_EMAIL_INTERVIEW_INVITATION.format(
-                    position = par_variables['position'],
-                    jd = par_variables['jd'],
-                    candidate = par_variables['candidate'],
-                    time_slot = par_variables['time_slot'],
-                    date = par_variables['date'],
-                    company_context = company_context,
+                position=par_variables["position"],
+                jd=par_variables["jd"],
+                candidate=par_variables["candidate"],
+                time_slot=par_variables["time_slot"],
+                date=par_variables["date"],
+                company_context=company_context,
             )
 
             messages = [{"role": "user", "content": prompt_str}]

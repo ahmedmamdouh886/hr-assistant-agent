@@ -1,15 +1,18 @@
 import sqlite3
 
+from domain.application.model.application import Application
 from domain.application.repository.application import ApplicationRepository
 from domain.timeSlots.repository.time_slot import TimeSlotRepository
-from domain.application.model.application import Application
+
 
 def init_db():
     """
     Init database.
     """
 
-    db_connection = sqlite3.connect(database="checkpoints.sqlite", check_same_thread=False)
+    db_connection = sqlite3.connect(
+        database="checkpoints.sqlite", check_same_thread=False
+    )
 
     with db_connection as conn:  # commits on success, rolls back on error
         conn.execute("""
@@ -47,12 +50,15 @@ def init_db():
 
         clear_and_populate_time_slots()
 
+
 def clear_and_populate_time_slots():
     """
     Clear and populate interview time slots.
     """
 
-    db_connection = sqlite3.connect(database="checkpoints.sqlite", check_same_thread=False)
+    db_connection = sqlite3.connect(
+        database="checkpoints.sqlite", check_same_thread=False
+    )
 
     TimeSlotRepository(db_connection).init_time_slots()
 
@@ -67,13 +73,27 @@ def populate_applications_for(job_id: int):
 
     print(f"--- Populating applications for job:  {job_id} ---")
 
-    db_connection = sqlite3.connect(database="checkpoints.sqlite", check_same_thread=False)
+    db_connection = sqlite3.connect(
+        database="checkpoints.sqlite", check_same_thread=False
+    )
 
     application_repo = ApplicationRepository(db_connection)
 
     resumes = [
-        {'job_id': job_id, 'name': 'Ahmed Mamdouh', 'email': 'amamdouhdeveloper@gmail.com', 'phone': '+201011111111', 'resume_url': 'https://drive.google.com/uc?export=download&id=1SAUCtK_FC0jHa14LyIDeGiH9ZJvf2L5W'},
-        {'job_id': job_id, 'name': 'Sohail Rashid', 'email': 'sohilrashid22@gmail.com', 'phone': '+201155555555', 'resume_url': 'https://drive.google.com/uc?export=download&id=1KH_4AJrvPtG_ZEFNGP0hWzLugzAMOXaK'}
+        {
+            "job_id": job_id,
+            "name": "Ahmed Mamdouh",
+            "email": "amamdouhdeveloper@gmail.com",
+            "phone": "+201011111111",
+            "resume_url": "https://drive.google.com/uc?export=download&id=1SAUCtK_FC0jHa14LyIDeGiH9ZJvf2L5W",
+        },
+        {
+            "job_id": job_id,
+            "name": "Sohail Rashid",
+            "email": "sohilrashid22@gmail.com",
+            "phone": "+201155555555",
+            "resume_url": "https://drive.google.com/uc?export=download&id=1KH_4AJrvPtG_ZEFNGP0hWzLugzAMOXaK",
+        },
     ]
 
     for resume in resumes:

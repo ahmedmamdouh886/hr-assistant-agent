@@ -1,7 +1,9 @@
-from typing import TypedDict, Literal, Optional
-from agent.llm.models.JobListing import JobListing
+from typing import Literal, Optional, TypedDict
+
 from agent.llm.models.CandidateSummary import CandidateSummary
+from agent.llm.models.JobListing import JobListing
 from domain.job.model.job import Job
+
 
 class HRRecruitingState(TypedDict):
     """
@@ -17,15 +19,17 @@ class HRRecruitingState(TypedDict):
     application_threshold: Optional[int]
     current_number_of_application: Optional[int]
     schedule_interview: Optional[bool]
-    selected_candidate_data : Optional[CandidateSummary]
+    selected_candidate_data: Optional[CandidateSummary]
     selected_interview_time_slot: Optional[str]
     selected_interview_date: Optional[str]
     messages: Optional[list[str]]
-    status: Optional[Literal[
-        "received_position",
-        "jd_created",
-        "jd_approved",
-        "job_posted",
-        "resume_reviewed",
-        "offer_sent"
-    ]]
+    status: Optional[
+        Literal[
+            "received_position",
+            "jd_created",
+            "jd_approved",
+            "job_posted",
+            "resume_reviewed",
+            "offer_sent",
+        ]
+    ]

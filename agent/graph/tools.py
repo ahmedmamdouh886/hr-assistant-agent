@@ -2,9 +2,9 @@ import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from langchain_core.tools import tool
 
 from dotenv import dotenv_values, find_dotenv, load_dotenv
+from langchain_core.tools import tool
 
 ENV_PATH = find_dotenv() or find_dotenv(usecwd=True)
 load_dotenv(ENV_PATH, override=True)
@@ -67,6 +67,7 @@ def send_mail(subject: str, body: str, receiver_email: str):
         return f"Error: authentication failed, use a Gmail App Password. {e}"
     except Exception as e:
         return f"Error: {type(e).__name__}: {e}"
+
 
 def validate_env():
     """

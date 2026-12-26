@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
+
 
 @dataclass
 class Job:
@@ -19,7 +20,7 @@ class Job:
         """Create a Job object from a dict."""
 
         return cls(
-            id = data.get("id", None),
+            id=data.get("id", None),
             title=data["title"],
             company=data["company"],
             location=data.get("location", "Remote"),
@@ -27,7 +28,7 @@ class Job:
             salary=data.get("salary", "Competitive"),
             description=data.get("description"),
             requirements=data.get("requirements") if data.get("requirements") else [],
-            posted = data.get("posted", None)
+            posted=data.get("posted", None),
         )
 
     def to_dict(self):

@@ -1,5 +1,6 @@
 from agent.graph.state import HRRecruitingState
 
+
 def route_jd_approval(state: HRRecruitingState) -> str:
     """
     Routing based on job description approval.
@@ -15,6 +16,7 @@ def route_jd_approval(state: HRRecruitingState) -> str:
 
     return "jd_suggestions"
 
+
 def route_interview_schedule(state: HRRecruitingState) -> str:
     """
     Routing based on interview scheduling decision.
@@ -26,13 +28,16 @@ def route_interview_schedule(state: HRRecruitingState) -> str:
     """
 
     print("* " * 22)
-    print(f"Routing based on interview scheduling decision: {state['schedule_interview']}")
+    print(
+        f"Routing based on interview scheduling decision: {state['schedule_interview']}"
+    )
     print("* " * 22)
 
     if state["schedule_interview"]:
         return "schedule_interview"
 
     return "tweak_job_post"
+
 
 def route_on_threshold(state: HRRecruitingState) -> str:
     """
@@ -48,8 +53,8 @@ def route_on_threshold(state: HRRecruitingState) -> str:
     print("Checking application threshold for routing...")
     print("* " * 22)
 
-    current_count = state.get('current_number_of_application', 0)
-    threshold = state.get('application_threshold', 0)
+    current_count = state.get("current_number_of_application", 0)
+    threshold = state.get("application_threshold", 0)
 
     if current_count >= threshold:
         print("Router: Threshold MET. Reviewing.")
