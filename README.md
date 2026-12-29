@@ -1,3 +1,6 @@
+# 🚧 Work in Progress
+This repository is currently under active development. Features, APIs, and documentation are incomplete and subject to frequent breaking changes. Please avoid using this in production until an official release is published.
+
 # 🤖 HR Recruiting Agent
 
 An intelligent, AI-powered HR recruiting system that automates the entire recruiting workflow from job description creation to interview invitation generation using LangGraph, LangChain, and advanced RAG (Retrieval-Augmented Generation) technology for Reviewing Resume. We are using LangSmith for monitoring whole flow.
