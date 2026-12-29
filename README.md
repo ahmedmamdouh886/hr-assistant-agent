@@ -44,7 +44,7 @@ HRRecruitingAgent/
 │   │   │   ├── CandidateSummary.py          # Pydantic model for candidates.
 │   │   │   ├── JobListing.py                # Pydantic model for job.
 │   │   ├── utils                            # Utilities.
-│   │   │   ├── RecruitingManager.py        # Used for managing LLM requests.
+│   │   │   ├── RecruitingManager.py         # Used for managing LLM requests.
 │   │   ├── prompts.py                       # LLM system prompts, you can tweak them to get the proper output.
 │   │   ├── rag.py                           # RAG pipeline.
 │   ├── agent.py                             # Still under development.
