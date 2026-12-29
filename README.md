@@ -64,7 +64,7 @@ HRRecruitingAgent/
 The system implements a sophisticated workflow using LangGraph with the following stages:
 
 
-### 🔄 Job posting workflow process
+### 🔄 Job Posting Workflow Process
 
 ### 1. Job Description Creation
 - **Input**: Position title.
@@ -78,7 +78,7 @@ The system implements a sophisticated workflow using LangGraph with the followin
 
 
 
-### 🔄 Resume evaluation workflow process
+### 🔄 Resume Evaluation Workflow Process
 
 ### 1. Resume Analysis & Candidate Selection
 
@@ -141,10 +141,10 @@ The system implements a sophisticated workflow using LangGraph with the followin
 Still under development...
 ```
 
-## 📊 Graph workflow
+## 📊 Graph Workflow
 The system uses LangGraph to orchestrate the recruiting workflow with intelligent routing and human intervention points:
 
-### 📊 Job graph workflow
+### 📊 Job Graph Workflow
 
 ```mermaid
 graph TD
@@ -158,7 +158,7 @@ graph TD
     G --> S[End]
 ```
 
-### 📊 Resume evaluation graph workflow
+### 📊 Resume Evaluation Graph Workflow
 
 ```mermaid
 graph TD
@@ -230,7 +230,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [ ] Advanced candidate scoring algorithms.
 - [ ] Role-based access control.
 
-### Performance Improvements
+### Upcoming Performance Improvements
 - [ ] Distributed processing for large resume volumes
 - [ ] Advanced caching strategies
 - [ ] Real-time collaboration features
