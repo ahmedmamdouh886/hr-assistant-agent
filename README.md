@@ -21,28 +21,36 @@ The HR Recruiting Agent is a comprehensive solution that streamlines the hiring 
 
 ```
 HRRecruitingAgent/
-├── domain/                            # Organized-by-feature file structure. This directory should contain system business logic, DB logic, and any logic that doesn't relate to the AI agent.
-│   │─── application/                  # Job applications applied by candidates.
-│   │─── job/                          # Jobs.
-│   │─── timeSlots/                    # Time slots to select from, used for scheduling and sending interview invitation.
+├── domain/                                  # Organized-by-feature file structure. This directory should contain system business logic, DB logic, and any logic that doesn't relate to the AI agent.
+│   │─── application/                        # Job applications applied by candidates.
+│   │─── job/                                # Jobs.
+│   │─── timeSlots/                          # Time slots to select from, used for scheduling and sending interview invitation.
 ├── agent/
-│   │── graph/                         # Graph components.
-│   │   ├── consts.py                  # Constants.
-│   │   ├── graph.py                   # Graph orchestrator.
-│   │   ├── graphBuilder.py            # Graph builder containing definition of nodes and edges.
-│   │   ├── routers.py                 # Graph routers logic.
-│   │   ├── state.py                   # Graph state.
-│   │   ├── tools.py                   # LLM Tools.
-│   ├── system_init.py                 # System init to run on boot.
-│   ├── agent.py                       # Agent client. 
-│   └── llm/                           # Large language model communication.
-│       ├── models/                    # Pydantic models.
-│       │   ├── CandidateSummary.py    # Pydantic model for candidates.
-│       │   ├── JobListing.py          # Pydantic model for job.
-│       └── utils                      # Utilities.
-            ├── RecruitingManager.py   # Used for managing LLM requests.
-├── companyinfo.txt                    # Company context.
-└── pyproject.toml                     # Python dependencies.
+│   │── graph/                               # Graph components.
+│   │   ├── consts.py                        # Constants.
+│   │   ├── jobGraph.py                      # Job graph orchestrator.
+│   │   ├── jobGraphInfo.py                  # Graph information containing definition of nodes and edges.
+│   │   ├── parentGraph.py                   # A graph orchestrator abstract class for eliminating duplicates.
+│   │   ├── parentGraphInfo.py               # A graph info interface.
+│   │   ├── resumeEvaluationGraph.py         # Resume evaluation graph orchestrator.
+│   │   ├── resumeEvaluationGraphInfo.py     # Resume evaluation graph information containing definition of nodes and edges.
+│   │   ├── routers.py                       # Graph routers logic.
+│   │   ├── state.py                         # Graph state.
+│   │   ├── tools.py                         # LLM Tools.
+│   ├── system_init.py                       # System init to run on boot.
+│   ├── agent.py                             # Agent client. 
+│   │── llm/                                 # Large language model communication.
+│   │   ├── models/                          # Pydantic models.
+│   │   │   ├── CandidateSummary.py          # Pydantic model for candidates.
+│   │   │   ├── JobListing.py                # Pydantic model for job.
+│   │   │── utils                            # Utilities.
+│   │   │    ├── RecruitingManager.py        # Used for managing LLM requests.
+│   │   ├── prompts.py                       # LLM system prompts, you can tweak them to get the proper output.
+│   │   ├── rag.py                           # RAG pipeline.
+│   │── agent.py                             # Still under development.
+│   │── system_init.py                       # System initialization functionalities such as creating DB schema, populating available time slots, and job application after the job creation workflow is done.
+├── companyinfo.txt                          # Company context.
+└── pyproject.toml                           # Python dependencies.
 ```
 
 ### Technology Stack
@@ -55,6 +63,9 @@ HRRecruitingAgent/
 
 The system implements a sophisticated workflow using LangGraph with the following stages:
 
+
+### 🔄 Job posting workflow process
+
 ### 1. Job Description Creation
 - **Input**: Position title.
 - **Process**: AI generates comprehensive job description using company context.
@@ -64,20 +75,25 @@ The system implements a sophisticated workflow using LangGraph with the followin
 ### 2. Job Posting
 - **Process**: Converts JD to structured job posting data.
 - **Database**: Stores job in Sqlite.
-- **Monitoring**: Tracks application threshold (minimum 5 applications), still under development.
 
-### 3. Resume Analysis & Candidate Selection
-- **RAG Pipeline**: Downloads and processes candidate resumes.
+
+
+### 🔄 Resume evaluation workflow process
+
+### 1. Resume Analysis & Candidate Selection
+
+- **Input**: A job id.
+- **RAG Pipeline**: Downloads and processes candidate resumes for the given job id.
 - **Vector Search**: Uses FAISS for semantic similarity matching.
 - **AI Evaluation**: Configurable LLM AI analyzes candidates against job requirements using RAG based flows.
+- **Human Intervention**: Selecting a candidate from the suggested candidates.
 - **Output**: Ranked candidate summary with contact information.
 
-### 4. Interview & Selection
-- **Human Decision**: HR approval for candidate selection.
-- **Interview Scheduling**: Automated interview coordination.
-- **Final Selection**: Candidate confirmation.
+### 2. Schedule interview
+- **Process**: Listing all available date and time slots.
+- **Human Intervention**: Let the user select a suitable date and time slot to schedule interview.
 
-### 5. Email Communication
+### 3. Email Communication
 - **Automated Emails**: AI-generated professional communication.
 - **SMTP Integration**: Gmail-based email delivery.
 - **Tracking**: Email status monitoring, still under development.
@@ -125,31 +141,35 @@ The system implements a sophisticated workflow using LangGraph with the followin
 Still under development...
 ```
 
-## 📊 Workflow Graph
-
+## 📊 Graph workflow
 The system uses LangGraph to orchestrate the recruiting workflow with intelligent routing and human intervention points:
+
+### 📊 Job graph workflow
 
 ```mermaid
 graph TD
     A[Start] --> B[Get Position]
-    B --> C[Create Job Description]
+    B --> C[Make JD]
     C --> D{JD Approved?}
     D -->|No| E[JD Suggestions]
     E --> C
     D -->|Yes| F[Create Job Posting]
     F --> G[Post Job]
-    G --> H[Check Application Threshold]
-    H --> I{Threshold Met?}
-    I -->|No| J[Tweak Job Post]
-    J --> G
-    I -->|Yes| K[Review Resumes]
-    K --> L{Candidate Approved?}
-    L -->|No| J
-    L -->|Yes| M[Schedule Interview]
-    M --> N[Gmail agent]
-    N -->|If tool needed.| O[Tools]
-    N --> S[End]
-    O --> S
+    G --> S[End]
+```
+
+### 📊 Resume evaluation graph workflow
+
+```mermaid
+graph TD
+    A[Start] --> B[Review resume]
+    B --> C[Select candidate]
+    C --> D[Schedule interview]
+    D --> E[Gmail agent]
+    E --> F{Tool calling?}
+    F --> |Yes| G[Send email]
+    F --> |No| H[End]
+    G --> H[End]
 ```
 
 ## 🔧 Configuration

@@ -29,8 +29,8 @@ class ResumeEvaluationGraph(ParentGraph):
         tools (list): graph tools.
         job_application_repo (ApplicationRepository): ApplicationRepository instance.
         time_slot_repo (TimeSlotRepository): TimeSlotRepository instance.
+        graph_info (ResumeEvaluationGraphInfo): CompiledStateGraph instance.
         graph (CompiledStateGraph): CompiledStateGraph instance.
-        graphInfo (ResumeEvaluationGraphInfo): CompiledStateGraph instance.
     """
 
     def __init__(self):
