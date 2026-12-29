@@ -26,7 +26,7 @@ HRRecruitingAgent/
 │   │─── job/                                # Jobs.
 │   │─── timeSlots/                          # Time slots to select from, used for scheduling and sending interview invitation.
 ├── agent/
-│   │── graph/                               # Graph components.
+│   ├── graph/                               # Graph components.
 │   │   ├── consts.py                        # Constants.
 │   │   ├── jobGraph.py                      # Job graph orchestrator.
 │   │   ├── jobGraphInfo.py                  # Graph information containing definition of nodes and edges.
@@ -39,16 +39,16 @@ HRRecruitingAgent/
 │   │   ├── tools.py                         # LLM Tools.
 │   ├── system_init.py                       # System init to run on boot.
 │   ├── agent.py                             # Agent client. 
-│   │── llm/                                 # Large language model communication.
+│   ├── llm/                                 # Large language model communication.
 │   │   ├── models/                          # Pydantic models.
 │   │   │   ├── CandidateSummary.py          # Pydantic model for candidates.
 │   │   │   ├── JobListing.py                # Pydantic model for job.
-│   │   │── utils                            # Utilities.
-│   │   │    ├── RecruitingManager.py        # Used for managing LLM requests.
+│   │   ├── utils                            # Utilities.
+│   │   │   ├── RecruitingManager.py        # Used for managing LLM requests.
 │   │   ├── prompts.py                       # LLM system prompts, you can tweak them to get the proper output.
 │   │   ├── rag.py                           # RAG pipeline.
-│   │── agent.py                             # Still under development.
-│   │── system_init.py                       # System initialization functionalities such as creating DB schema, populating available time slots, and job application after the job creation workflow is done.
+│   ├── agent.py                             # Still under development.
+│   ├── system_init.py                       # System initialization functionalities such as creating DB schema, populating available time slots, and job application after the job creation workflow is done.
 ├── companyinfo.txt                          # Company context.
 └── pyproject.toml                           # Python dependencies.
 ```
