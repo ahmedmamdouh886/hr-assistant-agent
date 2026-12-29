@@ -183,17 +183,10 @@ The system uses Sqlite for data persistence:
 - **time_slots Table**: Available date and time for scheduling interview.
 - **Vector Storage**: FAISS index for resume similarity search.
 
-### Features
-- **Job Listings**: Browse available positions
-- **Application System**: Submit applications with resume upload
-- **Responsive Design**: Mobile-friendly interface
-- **Real-time Updates**: Live job posting updates
-
 ## 📈 Performance & Scalability
 
 ### Optimization Features
 - **Vector Caching**: FAISS index persistence for fast resume matching
-- **Async Processing**: Non-blocking workflow execution
 - **Memory Management**: Efficient document processing and cleanup
 - **Error Handling**: Robust error recovery and logging
 
@@ -211,7 +204,6 @@ Still under development...
 
 ### Integration Tests
 ```bash
-# Test workflow end-to-end
 Still under development...
 ```
 
@@ -222,8 +214,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔮 Roadmap
 
 ### Upcoming Features
-- [ ] Candidate evaluation score.
-- [ ] Candidate gaps.
 - [ ] Advanced analytics dashboard.
 - [ ] Integration with popular ATS systems
 - [ ] Mobile application
