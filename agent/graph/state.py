@@ -1,8 +1,9 @@
 from typing import Literal, Optional, TypedDict
 
-from agent.llm.models.CandidateSummary import CandidateSummary, CandidateList
+from agent.llm.models.CandidateSummary import CandidateList, CandidateSummary
 from agent.llm.models.JobListing import JobListing
 from domain.job.model.job import Job
+
 
 class JobGraphState(TypedDict):
     """

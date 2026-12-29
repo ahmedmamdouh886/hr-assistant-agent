@@ -1,6 +1,9 @@
+from typing import Any, Dict, List
+
 from langgraph.graph import END, START
-from typing import List, Dict, Any
+
 from .parentGraphInfo import ParentGraphInfo
+
 
 class ResumeEvaluationGraphInfo(ParentGraphInfo):
 

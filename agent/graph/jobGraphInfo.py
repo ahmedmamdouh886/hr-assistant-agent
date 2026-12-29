@@ -1,8 +1,10 @@
+from typing import Any, Dict, List
+
 from langgraph.graph import END, START
 
-from .routers import route_jd_approval
 from .parentGraphInfo import ParentGraphInfo
-from typing import List, Dict, Any
+from .routers import route_jd_approval
+
 
 class JobGraphInfo(ParentGraphInfo):
 

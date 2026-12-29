@@ -2,6 +2,7 @@ import uuid
 
 from dotenv import find_dotenv, load_dotenv
 from langgraph.graph import END, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.types import Command, interrupt
 
@@ -12,9 +13,8 @@ from agent.llm.rag import PDFRAGPipeline
 from domain.application.repository.application import ApplicationRepository
 from domain.timeSlots.repository.time_slot import TimeSlotRepository
 
-from .resumeEvaluationGraphInfo import ResumeEvaluationGraphInfo
 from .parentGraph import ParentGraph
-from langgraph.graph.state import CompiledStateGraph
+from .resumeEvaluationGraphInfo import ResumeEvaluationGraphInfo
 
 load_dotenv(find_dotenv())
 

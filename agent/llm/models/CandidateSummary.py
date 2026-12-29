@@ -1,7 +1,7 @@
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, Field
-from typing import List
+
 
 # 1. Define your predefined object.
 class CandidateSummary(BaseModel):

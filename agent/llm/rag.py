@@ -12,7 +12,7 @@ from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langchain_pymupdf4llm import PyMuPDF4LLMLoader
 
 from agent.graph.consts import EMBEDDING_MODEL, LLM
-from agent.llm.models.CandidateSummary import CandidateSummary, CandidateList
+from agent.llm.models.CandidateSummary import CandidateList, CandidateSummary
 
 load_dotenv()
 

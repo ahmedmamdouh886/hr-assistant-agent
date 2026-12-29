@@ -9,14 +9,12 @@ from agent.graph.consts import LLM
 from agent.graph.tools import send_mail_tool
 from agent.llm.models.CandidateSummary import CandidateList
 from agent.llm.models.JobListing import JobListing
-from agent.llm.prompts import (
-    CHANGE_JOB_DESCRIPTION_PROMPT,
-    CREATE_JOB_DESCRIPTION_PROMPT,
-    CREATE_POST_LISTING_DATA_PROMPT,
-    DRAFT_EMAIL_INTERVIEW_INVITATION,
-    REVIEW_RESUMES_PROMPT,
-    TWEAK_JOB_DESCRIPTION_PROMPT,
-)
+from agent.llm.prompts import (CHANGE_JOB_DESCRIPTION_PROMPT,
+                               CREATE_JOB_DESCRIPTION_PROMPT,
+                               CREATE_POST_LISTING_DATA_PROMPT,
+                               DRAFT_EMAIL_INTERVIEW_INVITATION,
+                               REVIEW_RESUMES_PROMPT,
+                               TWEAK_JOB_DESCRIPTION_PROMPT)
 
 
 class RecruitingManager:

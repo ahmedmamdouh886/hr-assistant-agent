@@ -11,10 +11,9 @@ from langgraph.types import Command, interrupt
 from agent.graph.consts import NODE_NAME_TO_INTERRUPT_MESSAGE
 from agent.graph.state import JobGraphState
 from agent.llm.utils.RecruitingManager import RecruitingManager
-from agent.system_init import init_db
+from agent.system_init import init_db, populate_applications_for
 from domain.job.model.job import Job
 from domain.job.repository.job import JobRepository
-from agent.system_init import populate_applications_for
 
 from .jobGraphInfo import JobGraphInfo
 from .parentGraph import ParentGraph
