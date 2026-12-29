@@ -26,3 +26,13 @@ dependencies = [
     "rapidocr-onnxruntime>=1.4.4",
     "requests>=2.34.2",
 ]
+
+[tool.black]
+line-length = 88
+target-version = ['py311']
+include = '''
+^/(
+  | agent/.*\.pyi?
+  | domain\.py
+)$
+'''

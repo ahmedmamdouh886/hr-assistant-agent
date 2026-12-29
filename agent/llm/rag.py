@@ -185,16 +185,16 @@ class PDFRAGPipeline:
 if __name__ == "__main__":
     resume = [
         {
-            "resume_url": "https://drive.google.com/uc?export=download&id=19ZC1jMacgxoEaLX4h2Jz7uUhK-zbh46a" # Ahmed Mamdouh --> C#.
+            "resume_url": "https://drive.google.com/uc?export=download&id=19ZC1jMacgxoEaLX4h2Jz7uUhK-zbh46a"  # Ahmed Mamdouh --> C#.
         },
         {
-            "resume_url": "https://drive.google.com/uc?export=download&id=1xV0L1W6UXLp2LiPv4vNDsTaDWpbLUvgD" # Tarek Jamal --> Node.js
+            "resume_url": "https://drive.google.com/uc?export=download&id=1xV0L1W6UXLp2LiPv4vNDsTaDWpbLUvgD"  # Tarek Jamal --> Node.js
         },
         {
-            "resume_url": "https://drive.google.com/uc?export=download&id=1lVwIYICYKFlRq0sX1bPkAkyQV0favCh_" # Mostafa Nader --> Java.
+            "resume_url": "https://drive.google.com/uc?export=download&id=1lVwIYICYKFlRq0sX1bPkAkyQV0favCh_"  # Mostafa Nader --> Java.
         },
         {
-            "resume_url": "https://drive.google.com/uc?export=download&id=1XRT3mysOBLw6th1vWZaP2G-dEpIcVY86" # Yosrey Nady --> PHP.
+            "resume_url": "https://drive.google.com/uc?export=download&id=1XRT3mysOBLw6th1vWZaP2G-dEpIcVY86"  # Yosrey Nady --> PHP.
         },
     ]
 
@@ -226,7 +226,7 @@ if __name__ == "__main__":
             • Databases: Strong SQL Server.
             • Cloud & containers: Practical experience with Azure, Docker.
         """,
-        3
+        3,
     )
 
     print("\n💡 Answer:", answer)

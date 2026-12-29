@@ -231,3 +231,4 @@ faiss_resume_full_db/
 # General files.
 .DS_Store
 .idea
+resumes/

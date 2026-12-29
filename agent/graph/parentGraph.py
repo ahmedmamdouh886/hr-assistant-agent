@@ -28,9 +28,9 @@ class ParentGraph(ABC):
             raise AttributeError("graph_info property not defined.")
 
         if not isinstance(self.graph_info, ParentGraphInfo):
-            raise AttributeError("graph_info property must be an instance of ParentGraphInfo.")
-
-        print("Adding nodes...")
+            raise AttributeError(
+                "graph_info property must be an instance of ParentGraphInfo."
+            )
 
         # Add nodes.
         for node in self.graph_info.get_nodes():
@@ -45,7 +45,9 @@ class ParentGraph(ABC):
             raise AttributeError("graph_info property not defined.")
 
         if not isinstance(self.graph_info, ParentGraphInfo):
-            raise AttributeError("graph_info property must be an instance of ParentGraphInfo.")
+            raise AttributeError(
+                "graph_info property must be an instance of ParentGraphInfo."
+            )
 
         # Add edges.
         for from_node, to_node in self.graph_info.get_edges().items():
@@ -62,7 +64,9 @@ class ParentGraph(ABC):
             raise AttributeError("graph_info property not defined.")
 
         if not isinstance(self.graph_info, ParentGraphInfo):
-            raise AttributeError("graph_info property must be an instance of ParentGraphInfo.")
+            raise AttributeError(
+                "graph_info property must be an instance of ParentGraphInfo."
+            )
 
         # Add conditional edges.
         for conditional_edge in self.graph_info.get_conditional_edges():
@@ -101,7 +105,9 @@ class ParentGraph(ABC):
             raise AttributeError("graph property not defined.")
 
         if not isinstance(self.graph, CompiledStateGraph):
-            raise AttributeError("graph property must be an instance of CompiledStateGraph.")
+            raise AttributeError(
+                "graph property must be an instance of CompiledStateGraph."
+            )
 
         img_bytes = self.graph.get_graph().draw_mermaid_png()
         with open(save_path, "wb") as f:
@@ -116,7 +122,9 @@ class ParentGraph(ABC):
             raise AttributeError("graph property not defined.")
 
         if not isinstance(self.graph, CompiledStateGraph):
-            raise AttributeError("graph property must be an instance of CompiledStateGraph.")
+            raise AttributeError(
+                "graph property must be an instance of CompiledStateGraph."
+            )
 
         # The invoke method handles whether input_data is a dict (new run) or a Command (resume)
         return self.graph.invoke(input_data, config=conf)

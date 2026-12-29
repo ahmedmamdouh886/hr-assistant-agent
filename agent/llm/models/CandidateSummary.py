@@ -9,12 +9,8 @@ class CandidateSummary(BaseModel):
     Represents a candidate's profile summary.
     """
 
-    name: str = Field(
-        description="Full name of the candidate."
-    )
-    email: str = Field(
-        description="Email address of the candidate."
-    )
+    name: str = Field(description="Full name of the candidate.")
+    email: str = Field(description="Email address of the candidate.")
     profile_summary: Optional[str] = Field(
         default=None,
         description="A brief summary of the candidate's professional profile, experience, and skills",
@@ -39,6 +35,7 @@ class CandidateSummary(BaseModel):
         default=None,
         description="A candidate's missing skills.",
     )
+
 
 # 2. Wrap the list in a root container object
 class CandidateList(BaseModel):

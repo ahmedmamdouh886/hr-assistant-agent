@@ -42,7 +42,6 @@ class ResumeEvaluationGraph(ParentGraph):
 
         self.graph = self._build_graph()
 
-
     def review_resume(self, state):
         """
         Review job resumes.
@@ -73,7 +72,9 @@ class ResumeEvaluationGraph(ParentGraph):
 
         # Initialize RAG pipeline
         rag = PDFRAGPipeline()
-        candidates = rag.full_run(resumes, f"{job.description} \n \n {job.requirements}")
+        candidates = rag.full_run(
+            resumes, f"{job.description} \n \n {job.requirements}"
+        )
         state["suggested_candidate_data"] = candidates
 
         print(f"---  Selected Candidate: {state['suggested_candidate_data']} ---")
@@ -104,9 +105,7 @@ class ResumeEvaluationGraph(ParentGraph):
 
         print(f"--- Candidate selection id received: {candidate_email} ---")
 
-        return {
-            "selected_candidate_email": candidate_email
-        }
+        return {"selected_candidate_email": candidate_email}
 
     def schedule_interview(self, state):
         """
@@ -149,10 +148,14 @@ class ResumeEvaluationGraph(ParentGraph):
         print("Preparing interview invitation...")
         print("* " * 22)
 
-        candidate = self.job_application_repo.find_by_email(state["selected_candidate_email"])
+        candidate = self.job_application_repo.find_by_email(
+            state["selected_candidate_email"]
+        )
 
         if not candidate:
-            raise RuntimeError(f"No Candidate found for email: {state['selected_candidate_email']}")
+            raise RuntimeError(
+                f"No Candidate found for email: {state['selected_candidate_email']}"
+            )
 
         print(f"Sending email interview invitation to candidate {candidate}...")
 

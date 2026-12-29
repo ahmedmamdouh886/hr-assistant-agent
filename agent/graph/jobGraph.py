@@ -198,6 +198,7 @@ class JobGraph(ParentGraph):
 
         return graphBuilder.compile(checkpointer=memory)
 
+
 if __name__ == "__main__":
     hr_graph = JobGraph()
     initial_state = {"position": "Senior software engineer."}
