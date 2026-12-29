@@ -1,11 +1,10 @@
 from typing import Literal, Optional, TypedDict
 
-from agent.llm.models.CandidateSummary import CandidateSummary
+from agent.llm.models.CandidateSummary import CandidateSummary, CandidateList
 from agent.llm.models.JobListing import JobListing
 from domain.job.model.job import Job
 
-
-class HRRecruitingState(TypedDict):
+class JobGraphState(TypedDict):
     """
     Represents HR Recruiting State.
     """
@@ -33,3 +32,20 @@ class HRRecruitingState(TypedDict):
             "offer_sent",
         ]
     ]
+
+
+class ResumeEvaluationState(TypedDict):
+    """
+    Represents resume evaluation state.
+    """
+
+    job_id: int
+    jd: Optional[str]
+    job_post_json: Optional[JobListing]
+    job: Optional[Job]
+    schedule_interview: Optional[bool]
+    suggested_candidate_data: Optional[CandidateList]
+    selected_candidate_email: Optional[str]
+    selected_interview_time_slot: Optional[str]
+    selected_interview_date: Optional[str]
+    messages: Optional[list[str]]

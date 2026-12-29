@@ -38,23 +38,23 @@ class ApplicationRepository:
         return Application(*row) if row else None
 
     def list_resumes_by_job_id(self, job_id: int) -> List[dict]:
-        # self._conn.row_factory = sqlite3.Row
-        # cursor = self._conn.cursor()
-        #
-        # rows = cursor.execute(
-        #     "SELECT * FROM applications WHERE job_id = ?", (job_id,)
-        # ).fetchall()
-        #
-        # return rows
-
         conn = self._conn
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
 
         cursor = cursor.execute(
-            "SELECT id, resume_url FROM applications WHERE job_id = ?", (job_id,)
+            "SELECT * FROM applications WHERE job_id = ?", (job_id,)
         )
 
         rows = cursor.fetchall()
 
         return [dict(row) for row in rows]
+
+    def find_by_email(self, email: str) -> Application | None:
+        row = self._conn.execute(
+            "SELECT * FROM applications WHERE email = ?", (email,)
+        ).fetchone()
+
+        return Application(*row) if row else None
+
+

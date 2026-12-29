@@ -85,14 +85,28 @@ def populate_applications_for(job_id: int):
             "name": "Ahmed Mamdouh",
             "email": "amamdouhdeveloper@gmail.com",
             "phone": "+201011111111",
-            "resume_url": "https://drive.google.com/uc?export=download&id=1SAUCtK_FC0jHa14LyIDeGiH9ZJvf2L5W",
+            "resume_url": "https://drive.google.com/uc?export=download&id=19ZC1jMacgxoEaLX4h2Jz7uUhK-zbh46a",
         },
         {
             "job_id": job_id,
-            "name": "Sohail Rashid",
-            "email": "sohilrashid22@gmail.com",
+            "name": "Tarek Jamal",
+            "email": "tarek_jamal@gmail.com",
             "phone": "+201155555555",
-            "resume_url": "https://drive.google.com/uc?export=download&id=1KH_4AJrvPtG_ZEFNGP0hWzLugzAMOXaK",
+            "resume_url": "https://drive.google.com/uc?export=download&id=1xV0L1W6UXLp2LiPv4vNDsTaDWpbLUvgD",
+        },
+        {
+            "job_id": job_id,
+            "name": "Mostafa Nader",
+            "email": "mostafa_nader@gmail.com",
+            "phone": "+201166666666",
+            "resume_url": "https://drive.google.com/uc?export=download&id=1lVwIYICYKFlRq0sX1bPkAkyQV0favCh_",
+        },
+        {
+            "job_id": job_id,
+            "name": "Yosrey Nady",
+            "email": "yosrey_nady@gmail.com",
+            "phone": "+201177777777",
+            "resume_url": "https://drive.google.com/uc?export=download&id=1XRT3mysOBLw6th1vWZaP2G-dEpIcVY86",
         },
     ]
 

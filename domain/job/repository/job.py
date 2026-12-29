@@ -32,8 +32,12 @@ class JobRepository:
         return job
 
     def find_by_job_id(self, job_id: int) -> Job | None:
-        row = self._conn.execute(
+        conn = self._conn
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+
+        row = cursor.execute(
             "SELECT * FROM jobs WHERE id = ?", (job_id,)
         ).fetchone()
 
-        return Job(*row) if row else None
+        return Job(**row) if row else None

@@ -7,6 +7,7 @@ from langchain_ollama import ChatOllama
 
 from agent.graph.consts import LLM
 from agent.graph.tools import send_mail_tool
+from agent.llm.models.CandidateSummary import CandidateList
 from agent.llm.models.JobListing import JobListing
 from agent.llm.prompts import (
     CHANGE_JOB_DESCRIPTION_PROMPT,
@@ -195,3 +196,24 @@ class RecruitingManager:
             messages = [{"role": "user", "content": prompt_str}]
 
         return llm_with_tools.invoke(messages)
+
+
+    def score_candidates(self, candidates: CandidateList) -> List[str]:
+        """
+        Review resumes.
+
+        Args:
+            resumes (List[str]): List of resumes that need to be reviewed.
+            jd (str): job description that used to review resumes.
+
+        Returns:
+            List[str]: List of string.
+        """
+
+        prompt = PromptTemplate.from_template(template=SCORE_CANDIDATES_PROMPT)
+
+        chain = prompt | self.llm
+
+        response = chain.invoke({"jd": jd, "resumes": resumes})
+
+        return response.content.splitlines()

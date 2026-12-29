@@ -12,7 +12,7 @@ from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langchain_pymupdf4llm import PyMuPDF4LLMLoader
 
 from agent.graph.consts import EMBEDDING_MODEL, LLM
-from agent.llm.models.CandidateSummary import CandidateSummary
+from agent.llm.models.CandidateSummary import CandidateSummary, CandidateList
 
 load_dotenv()
 
@@ -36,7 +36,7 @@ class PDFRAGPipeline:
         model_name: str = LLM,
     ):
         self.candidateSummaryParser = PydanticOutputParser(
-            pydantic_object=CandidateSummary
+            pydantic_object=CandidateList
         )
         self.db_path = db_path
         self.download_dir = download_dir
@@ -127,7 +127,7 @@ class PDFRAGPipeline:
     # ------------------------
     # STEP 5: Query the System
     # ------------------------
-    def query(self, jd: str, top_k: int = 1) -> CandidateSummary:
+    def query(self, jd: str, top_k: int = 1) -> CandidateList:
         if not self.vectorstore:
             raise ValueError(
                 "❌ FAISS index not loaded. Run build_faiss_index() or load_faiss_index()."
@@ -142,26 +142,28 @@ class PDFRAGPipeline:
         documents = "\n\n".join(doc.page_content for doc in documents)
 
         prompt = ChatPromptTemplate.from_template(
-            template="Based on the provided {JD}, and given the following resumes: \n {documents}, Which person best fits for position. If you found nothing return empty.  Return the details in a structured format. \n {format_instruction}",
+            # template="Based on the provided {JD}, and given the following resumes: \n {documents}, Which person best fits for position. If you found nothing return empty.  Return the details in a structured format. \n {format_instruction}",
+            template="Based on the provided {JD}, given the following resumes: \n {documents}, suggest a list of the top {top_k} fittest candidates. If you found nothing return empty. Return the details in a structured format. \n {format_instruction}",
         )
 
-        structured_llm = self.llm.with_structured_output(CandidateSummary)
+        structured_llm = self.llm.with_structured_output(CandidateList)
 
         chain = prompt | structured_llm
 
-        candidate_summary = chain.invoke(
+        candidate_list = chain.invoke(
             {
                 "JD": jd,
                 "documents": documents,
+                "top_k": top_k,
                 "format_instruction": self.candidateSummaryParser.get_format_instructions(),
             }
         )
 
         print("✅ Query completed.")
 
-        return candidate_summary
+        return candidate_list
 
-    def full_run(self, resume_list: List[Dict[str, str]], jd: str) -> CandidateSummary:
+    def full_run(self, resume_list: List[Dict[str, str]], jd: str) -> CandidateList:
         # 1️⃣ Download PDFs
         pdf_files = self.download_pdfs(resume_list)
 
@@ -172,9 +174,9 @@ class PDFRAGPipeline:
         self.build_faiss_index(docs)
 
         # # 4️⃣ Query the RAG system
-        candidate_summary = self.query(jd)
+        candidate_list = self.query(jd, 3)
 
-        return candidate_summary
+        return candidate_list
 
 
 # ==============================================
@@ -183,10 +185,16 @@ class PDFRAGPipeline:
 if __name__ == "__main__":
     resume = [
         {
-            "resume_url": "https://drive.google.com/uc?export=download&id=1SAUCtK_FC0jHa14LyIDeGiH9ZJvf2L5W"
+            "resume_url": "https://drive.google.com/uc?export=download&id=19ZC1jMacgxoEaLX4h2Jz7uUhK-zbh46a" # Ahmed Mamdouh --> C#.
         },
         {
-            "resume_url": "https://drive.google.com/uc?export=download&id=1KH_4AJrvPtG_ZEFNGP0hWzLugzAMOXaK"
+            "resume_url": "https://drive.google.com/uc?export=download&id=1xV0L1W6UXLp2LiPv4vNDsTaDWpbLUvgD" # Tarek Jamal --> Node.js
+        },
+        {
+            "resume_url": "https://drive.google.com/uc?export=download&id=1lVwIYICYKFlRq0sX1bPkAkyQV0favCh_" # Mostafa Nader --> Java.
+        },
+        {
+            "resume_url": "https://drive.google.com/uc?export=download&id=1XRT3mysOBLw6th1vWZaP2G-dEpIcVY86" # Yosrey Nady --> PHP.
         },
     ]
 
@@ -203,6 +211,22 @@ if __name__ == "__main__":
     rag.build_faiss_index(docs)
 
     # 4️⃣ Query the RAG system
-    answer = rag.query("Software engineering.")
+    answer = rag.query(
+        """
+            About the Role
+            We’re looking for a senior .net developer to design, build, and maintain reliable backend services and APIs powering [Product Name]. You’ll partner with product managers, front-end engineers, and DevOps to ship features cleanly, keep production healthy, and gradually modernize legacy modules.
+            
+            What You’ll Do
+            • Build APIs & services: Design and implement RESTful APIs with C# and .net, complete with versioning and OpenAPI docs.
+            • Background work & integration: Implement background workers, queues/message buses (e.g., Azure Service Bus), and third-party integrations.
+            • Observability & support: Debug production issues using logs, metrics, traces, or memory dumps, and maintain clear technical docs.
+            
+            What We’re Looking For
+            • Core stack: [3+] years building production apps with C#, .NET (Core / .NET). (Required).
+            • Databases: Strong SQL Server.
+            • Cloud & containers: Practical experience with Azure, Docker.
+        """,
+        3
+    )
 
     print("\n💡 Answer:", answer)
