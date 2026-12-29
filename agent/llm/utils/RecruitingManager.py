@@ -196,24 +196,3 @@ class RecruitingManager:
             messages = [{"role": "user", "content": prompt_str}]
 
         return llm_with_tools.invoke(messages)
-
-
-    def score_candidates(self, candidates: CandidateList) -> List[str]:
-        """
-        Review resumes.
-
-        Args:
-            resumes (List[str]): List of resumes that need to be reviewed.
-            jd (str): job description that used to review resumes.
-
-        Returns:
-            List[str]: List of string.
-        """
-
-        prompt = PromptTemplate.from_template(template=SCORE_CANDIDATES_PROMPT)
-
-        chain = prompt | self.llm
-
-        response = chain.invoke({"jd": jd, "resumes": resumes})
-
-        return response.content.splitlines()
